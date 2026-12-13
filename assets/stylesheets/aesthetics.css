@@ -1,3 +1,7 @@
+/* The page chrome every site on this template shares -- body face, monospace,
+   hero buttons, venue line, cover frame, footnote -- lives at the end of
+   main_free.css. This file holds only what is specific to this paper. */
+
 /* ===================================================================
    Additions for the aesthetic-defaults rebuild.
    Palette borrows the site's own ink (#353535) and greys; the one new
@@ -16,12 +20,6 @@
 .lv-eyebrow{
   font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ink-3);line-height:1.4;
-}
-
-/* inline svg icon inside .button.icon, sized like the font-awesome glyphs */
-.button.icon .lv-btn-icon{
-  height:1.05em;width:auto;padding-left:.5em;padding-bottom:1px;
-  box-sizing:content-box;flex:none;
 }
 
 /* ---------- hero figure frame (matches the competency-gaps demo frame) ---------- */
@@ -264,9 +262,6 @@ table.bench tr.ours td{background:rgba(28,54,95,.07)}
 
 /* navbar.js now carries its own shadow and sans stack; the !important
    overrides that used to live here are no longer needed. */
-
-/* ---------- footer ---------- */
-footer .container p{text-align:center}
 
 /* ---------- misc ---------- */
 .lv-note{font-family:var(--sans);font-size:13px;line-height:1.55;color:var(--ink-3);
