@@ -62,7 +62,7 @@
     </div>
 
     <div class="blog-cover" style="width:100% !important; overflow:hidden; align-items:center;">
-      <div class="demo-frame">
+      <div class="cover-frame">
         <div class="fig-inner lv-fig">
           <div class="top-controls">
             <div class="mode-toggle" role="tablist" aria-label="Figure views">
@@ -575,6 +575,7 @@ const tabs=[document.getElementById('tab-a'),document.getElementById('tab-b')];
 const views=[document.getElementById('view-a'),document.getElementById('view-b')];
 let seenB=false;
 function select(i){
+  tabs[0].parentNode.style.setProperty('--i', i);   /* slides the toggle's thumb */
   tabs.forEach((t,j)=>{
     t.setAttribute('aria-selected', String(i===j));
     t.classList.toggle('active', i===j);
