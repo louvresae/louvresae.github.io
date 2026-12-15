@@ -106,18 +106,19 @@
     <p style="margin:0 0 .9em 0;">Applied to 26 popular T2I models from the last four years,
       <i>LatentAesthetic</i> surfaces findings like these:</p>
     <ul style="margin-left:1.5em;margin-bottom:0;">
-      <li style="margin-bottom:.8em;"><b>Models have stable, distinctive aesthetic profiles.</b>
-        We verify this by analyzing two disjoint halves of a model's images, yielding nearly
-        identical profiles (coherence of 0.99). Plus, a classifier on top of our aesthetic profiles
-        can distinguish the models at 9&times; chance, when analyzing a prompt/semantics-controlled
-        distribution.</li>
-      <li style="margin-bottom:.8em;"><b>Scaling the parameter size of a model preserves the aesthetic profile, but sampler-level interventions can break it.</b>
-        Model siblings that differ only in size have very similar aesthetic profiles (cosine distance
-        of ~10<sup>&minus;3</sup>), while a sampler preset alone moved the two Flux&nbsp;1.1 variants
-        to a distance of ~0.06 &mdash; over an order of magnitude larger.</li>
-      <li style="margin-bottom:0;"><b>Model families are converging on a shared aesthetic.</b>
-        Over the four years worth of data, the average distance between model families dropped by
-        about 25%, with 8 of 10 family pairs converging.</li>
+      <li style="margin-bottom:.8em;"><b>Small changes can move a model as far as a new version.</b>
+        A different sampler preset moves Flux&nbsp;1.1 further than five of the six version upgrades
+        we measured, and distilling SD&nbsp;1.5 puts it in a cluster of its own, while model size
+        barely matters.</li>
+      <li style="margin-bottom:.8em;"><b>Profiles can steer training and catch what goes wrong.</b>
+        Fine-tuning SD&nbsp;1.5 toward art closes 23% of its gap to WikiArt while CLIPScore stays
+        flat, and three injected training failures each leave a distinct trace in the profile.</li>
+      <li style="margin-bottom:.8em;"><b>Model families are converging.</b>
+        Eight of ten pairs of model families grew closer between their earliest and latest releases,
+        and the average distance between them fell by 25%.</li>
+      <li style="margin-bottom:0;"><b>Families drift in different directions.</b>
+        With each release, Midjourney and Stable Diffusion look more like stock photos, while
+        DALL&middot;E&nbsp;3 and Ideogram&nbsp;3 move away from photos and art alike.</li>
     </ul>
   </fieldset>
 
@@ -197,99 +198,101 @@
   </p>
 </div>
 
-<!-- ============================ ART DRAIN ============================ -->
+<!-- ============================ FINDING 1 ============================ -->
 <div class="container blog main">
-  <h1>Finding 1: The art is draining out</h1>
+  <h1 id="finding-1">Finding 1: Small changes can move a model as far as a new version</h1>
   <p class="text">
-    We ground profiles in real-image distribution references, such as curated lifestyle
-    photography or art-historical imagery. These help us understand which overall trends the models
-    resemble more. All tested models are closer to the photographic reference.
+    Changing the sampler or distilling a model can shift its aesthetic profile as much as a new
+    version, or more. Flux&nbsp;1.1 pro and Flux&nbsp;1.1 ultra come from the same training run;
+    ultra only uses a higher-step quality preset at inference time. Yet the two sit 0.061 apart
+    (cosine distance between their profiles), further than five of the six version upgrades we
+    measured, and they land in different clusters of the full roster.
   </p>
   <p class="text">
-    This has changed over time. Over the four years covered by our data, the distance of the
-    generators&rsquo; aesthetic profiles to the photographic style has generally remained flat. What
-    has changed is the distance to the art-historical reference: it falls steadily
-    (&minus;0.012/yr, <i>r</i>&nbsp;=&nbsp;&minus;0.40, <i>p</i>&nbsp;=&nbsp;0.03), and the
-    release-year cohort mean drops every single year: 0.733&nbsp;&rarr;&nbsp;0.719&nbsp;&rarr;&nbsp;0.711&nbsp;&rarr;&nbsp;0.701.
-    It holds inside the model families too.
-  </p>
-  <p class="text">
-    So models did not become more photographic. They became <em>less painterly</em>. The
-    art-historical character that early generators favored &mdash; the flat 2D rendering, the
-    visible brushwork, the illustrative surface, and more &mdash; has been drained out release by
-    release, while the distance to photography stayed pretty much the same.
+    Distillation goes further still. SD&nbsp;1.5&nbsp;LCM, a version of SD&nbsp;1.5 distilled for
+    few-step sampling, sits 0.143 from the average profile of all evaluated models, four times as far
+    as SD&nbsp;1.5 itself, and forms a cluster of its own. Model size, on the other hand, barely
+    matters: SD&nbsp;3.5 medium and large, which differ only in parameter count, sit just 0.005
+    apart. In practice, this means that two endpoints sold under the same model name can have
+    different aesthetics, and that comparisons of models should report the sampler and any
+    distillation alongside the version.
   </p>
 </div>
 
 <div class="container blog extra-large gray">
-  <div class="lv-chart" id="artChart"></div>
-  <p class="caption">
-    <b>Aesthetic drift with respect to references.</b> Two y-axes: similarity to photographic
-    style is shown on the left and similarity to art-historical style is shown on the right. The
-    heavy lines are least-squares fits over all 26 generators.
-  </p>
-</div>
-
-<!-- ============================ CONVERGENCE ============================ -->
-<div class="container blog main">
-  <h1>Finding 2: The families are drifting together</h1>
-  <p class="text">
-    When we consider the ten pairs of multi-release model families and compare their earliest
-    contemporaneous releases against their latest, eight of the ten get closer and the average
-    cosine distance falls from 0.047 to 0.035. And the two that widen are quite specific: one is the
-    jump between DALL&middot;E&nbsp;2 and 3, which was characterized by a genuine shift in the model
-    aesthetic, and the other is the Ideogram&ndash;Midjourney pair, which widens only marginally
-    (0.052&nbsp;&rarr;&nbsp;0.054).
-  </p>
-</div>
-
-<div class="container blog extra-large gray">
-  <div class="lv-two">
+  <div class="lv-split f1">
     <div>
-      <p class="lv-eyebrow">Within-family aesthetic convergence</p>
-      <div class="lv-chart" id="slopeChart"></div>
+      <p class="lv-figlab">Profile distance between versions and variants</p>
+      <div class="lv-fit" id="f1Chart"></div>
     </div>
     <div>
-      <p class="lv-eyebrow">Exception: DALL&middot;E 2 to 3 update</p>
-      <div class="lv-chart" id="dalleChart"></div>
-    </div>
-    <div>
-      <p class="lv-eyebrow">Qualitative comparison of DALL&middot;E 2 and 3</p>
-      <div id="dallePairs"></div>
+      <p class="lv-figlab">Same training run, same prompt: &ldquo;a laundry line between two houses&rdquo;</p>
+      <div class="lv-pics two">
+        <figure><img src="assets/figures/roster-wall/main_s024/flux1_pro.jpg" alt="Flux 1.1 pro: a laundry line between two houses" loading="lazy"><figcaption>Flux&nbsp;1.1 pro</figcaption></figure>
+        <figure><img src="assets/figures/roster-wall/main_s024/flux1_ultra.jpg" alt="Flux 1.1 ultra: a laundry line between two houses" loading="lazy"><figcaption>Flux&nbsp;1.1 ultra</figcaption></figure>
+      </div>
     </div>
   </div>
   <p class="caption">
-    <b>Cross-family convergence.</b> <i>Left:</i> each line is a pair of multi-release model
-    families, joining the distance between their earliest contemporaneous releases to the distance
-    between their latest. While most get closer, the two in red widen. <i>Middle:</i> the concepts
-    DALL&middot;E&nbsp;3 shed and picked up relative to DALL&middot;E&nbsp;2, the largest
-    within-family move we found. <i>Right:</i> the same shift, but illustrated with qualitative
-    examples based on identical prompts.
+    <b>Inference-time changes against version upgrades.</b> <i>Left:</i> cosine distance between
+    aesthetic profiles. Version upgrades (gray) compare the first and latest release of each family;
+    the sampler preset (purple) compares Flux&nbsp;1.1 pro with ultra; the distillation bars compare
+    SD&nbsp;1.5 and its LCM-distilled variant (green) with the average profile of all evaluated
+    models. <i>Right:</i> the two Flux&nbsp;1.1 variants on the same prompt.
   </p>
 </div>
 
-<!-- ============================ CONTROL ============================ -->
+<!-- ============================ FINDING 2 ============================ -->
 <div class="container blog main">
-  <h1>Finding 3: The default aesthetic can be controlled</h1>
+  <h1 id="finding-2">Finding 2: Profiles can steer training and catch what goes wrong</h1>
   <p class="text">
-    A profile that can be measured can also be optimized. We fine-tuned Stable Diffusion&nbsp;1.5
-    toward the art-historical reference and re-measured its default at each checkpoint with the
-    unchanged pipeline. The photographic-versus-art margin shrank at every checkpoint while prompt
-    adherence stayed flat. Because the target is a vector of interpretable concepts from
-    <i>LouvreSAE</i>, this monitor can say which exact properties moved (or didn&rsquo;t) during
-    training. A scalar metric such as CLIPScore or the diffusion loss can only report that training
-    is on track; it cannot name what the model is learning to look like, and it does not afford as
-    much sensitivity to stylistic changes in the model.
+    A profile that can be measured can also be optimized. We ground every profile in two real-image
+    references, stock photos (Unsplash) and art (WikiArt), and fine-tuned Stable Diffusion&nbsp;1.5
+    toward the art reference with a LoRA. Re-measured at each checkpoint with the unchanged
+    pipeline, the model&rsquo;s default moves away from stock photos and toward art, closing 23% of its
+    gap to WikiArt within 2,000 steps, while prompt adherence stays flat (CLIPScore
+    0.252&nbsp;&plusmn;&nbsp;0.002).
+  </p>
+  <p class="text">
+    Because the target is a vector of interpretable concepts from <i>LouvreSAE</i>, the profile can
+    also say which properties moved. <i>Thick brushwork</i>, the signature concept of the target
+    style, rises from 0.18 to 0.54, while <i>Charm</i>, <i>Granular detail</i>, and
+    <i>Biophilic</i> all fall. A scalar metric such as CLIPScore or the diffusion loss can only
+    report that training is on track; it cannot name what the model is learning to look like.
+  </p>
+  <p class="text">
+    This makes the profile a useful training monitor. We injected three realistic defects into the
+    same run. When half of the training images are corrupted with noise and heavy JPEG compression,
+    the gap closes even faster than in the healthy run, which a scalar monitor would report as
+    progress; the profile shows that <i>Patina</i> and <i>Cellular Structure</i>, two concepts that
+    mimic the corruption, are driving it. When we remove the 30% of images with the most brushwork,
+    the approach stalls and then reverses after step 1,000. And when training silently runs on the
+    wrong dataset, the diffusion loss declines exactly as in a healthy run, yet the profile never
+    moves toward the target.
   </p>
 </div>
 
 <div class="container blog extra-large gray">
-  <div class="lv-chart" id="loraChart"></div>
+  <p class="lv-figlab"><b>(a)</b> The profile tracks SD&nbsp;1.5 fine-tuned on WikiArt; CLIPScore stays flat</p>
+  <div class="lv-mini">
+    <figure><figcaption>Similarity to stock photos</figcaption><div class="lv-fit" id="f2a0"></div></figure>
+    <figure><figcaption>Similarity to art</figcaption><div class="lv-fit" id="f2a1"></div></figure>
+    <figure><figcaption>Gap to WikiArt closed</figcaption><div class="lv-fit" id="f2a2"></div></figure>
+    <figure><figcaption>CLIPScore</figcaption><div class="lv-fit" id="f2a3"></div></figure>
+  </div>
+  <p class="lv-figlab lv-figlab-2"><b>(b)</b> Injected training failures show up as clear anomalies</p>
+  <div class="lv-mini">
+    <figure><figcaption>Healthy run</figcaption><div class="lv-fit" id="f2b0"></div><p class="note">on target</p></figure>
+    <figure><figcaption>50% corrupted</figcaption><div class="lv-fit" id="f2b1"></div><p class="note">via <i>Patina</i> and <i>Cellular Structure</i></p></figure>
+    <figure><figcaption>Brushwork removed</figcaption><div class="lv-fit" id="f2b2"></div><p class="note">stalls, then reverses</p></figure>
+    <figure><figcaption>Wrong dataset</figcaption><div class="lv-fit" id="f2b3"></div><p class="note">never moves</p></figure>
+  </div>
   <p class="caption">
-    <b>Aesthetic profiles as a training monitor.</b> Photographic-versus-art margin over 2,000
-    LoRA steps (left axis) against CLIPScore, a standard measure of prompt adherence (right axis).
-    The margin falls 0.114&nbsp;&rarr;&nbsp;0.088, a 23% reduction, while CLIPScore holds at
-    0.252&nbsp;&plusmn;&nbsp;0.002. Thick brushwork rises 0.18&nbsp;&rarr;&nbsp;0.54.
+    <b>Aesthetic profiles as a training monitor.</b> <i>(a)</i> SD&nbsp;1.5 fine-tuned on WikiArt with
+    a LoRA and re-measured at 0, 250, 500, 1,000, and 2,000 steps. The three similarity panels share
+    the same vertical span (0.03), so their slopes compare directly. <i>(b)</i> The share of the gap
+    to WikiArt closed in the healthy run and in three runs with an injected defect, measured at 1,000
+    and 2,000 steps; the healthy run is repeated in gray for reference.
   </p>
 </div>
 
@@ -306,6 +309,116 @@
     distance to the target profile as an extra loss term moved the model toward the target on
     identical, randomly chosen data, and the strength of the pull scales with the weight on that
     term.
+  </p>
+</div>
+
+<!-- ============================ FINDING 3 ============================ -->
+<div class="container blog main">
+  <h1 id="finding-3">Finding 3: Model families are converging</h1>
+  <p class="text">
+    When we take the ten pairs of model families with multiple releases and compare their earliest
+    contemporaneous releases against their latest, eight of the ten grow closer, and the average
+    cosine distance between them falls by 25%, from 0.047 to 0.035. The largest contraction is
+    between Stable Diffusion and Imagen (0.062&nbsp;&rarr;&nbsp;0.023). The two pairs that widen are
+    quite specific: DALL&middot;E and Stable Diffusion move apart because of the jump from
+    DALL&middot;E&nbsp;2 to 3, which we look at in Finding&nbsp;4, and Ideogram and Midjourney widen
+    only marginally (0.052&nbsp;&rarr;&nbsp;0.054).
+  </p>
+  <p class="text">
+    The latest releases make this visible at a glance. Asked for &ldquo;a pair of worn leather
+    boots,&rdquo; six recent models return remarkably similar photographs: a brown pair, shot close
+    and low, mostly on weathered wooden boards in warm side light. This contraction is consistent
+    with what the algorithmic-monoculture literature predicts, though our measurements are
+    descriptive and do not tell us what causes it.
+  </p>
+</div>
+
+<div class="container blog extra-large gray">
+  <div class="lv-split f3">
+    <div>
+      <p class="lv-figlab">Distance between families, earliest vs. latest releases</p>
+      <div class="lv-fit" id="f3Chart"></div>
+    </div>
+    <div>
+      <p class="lv-figlab">Latest releases, same prompt: &ldquo;a pair of worn leather boots&rdquo;</p>
+      <div class="lv-pics">
+        <figure><img src="assets/figures/roster-wall/main_o062/flux1_dev.jpg" alt="Flux 1 dev: a pair of worn leather boots" loading="lazy"><figcaption>Flux&nbsp;1 dev</figcaption></figure>
+        <figure><img src="assets/figures/roster-wall/main_o062/ideogram_v3.jpg" alt="Ideogram 3: a pair of worn leather boots" loading="lazy"><figcaption>Ideogram&nbsp;3</figcaption></figure>
+        <figure><img src="assets/figures/roster-wall/main_o062/midjourney_v7.jpg" alt="Midjourney v7: a pair of worn leather boots" loading="lazy"><figcaption>Midjourney&nbsp;v7</figcaption></figure>
+        <figure><img src="assets/figures/roster-wall/main_o062/nanobanana.jpg" alt="Nano Banana: a pair of worn leather boots" loading="lazy"><figcaption>Nano Banana</figcaption></figure>
+        <figure><img src="assets/figures/roster-wall/main_o062/qwen_image.jpg" alt="Qwen-Image: a pair of worn leather boots" loading="lazy"><figcaption>Qwen-Image</figcaption></figure>
+        <figure><img src="assets/figures/roster-wall/main_o062/recraft_v3.jpg" alt="Recraft v3: a pair of worn leather boots" loading="lazy"><figcaption>Recraft&nbsp;v3</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <p class="caption">
+    <b>Cross-family convergence.</b> <i>Left:</i> each line is a pair of model families, joining the
+    cosine distance between their earliest contemporaneous releases to the distance between their
+    latest. Eight pairs grow closer (green) and two grow apart (red); the heavy line is the mean.
+    <i>Right:</i> six of the latest releases in our roster on the same prompt.
+  </p>
+</div>
+
+<!-- ============================ FINDING 4 ============================ -->
+<div class="container blog main">
+  <h1 id="finding-4">Finding 4: Families drift in different directions</h1>
+  <p class="text">
+    We compare every profile with the same two references, stock photos and art. All 26 models sit
+    closer to stock photos than to art (cosine similarity of 0.89 to 0.93 with stock photos, against
+    0.66 to 0.74 with art). Within that band, however, the families move in different directions:
+    with each release, Midjourney and Stable Diffusion look more like stock photos, while
+    DALL&middot;E&nbsp;3 and Ideogram&nbsp;3 move away from photos and art alike.
+  </p>
+  <p class="text">
+    Midjourney v6, v6.1, and v7 each step further toward stock photos and further from art.
+    Stable Diffusion takes its largest step from SD&nbsp;1.5 to SDXL and then keeps moving in the
+    same direction through SD&nbsp;3 and 3.5. DALL&middot;E&nbsp;3, by contrast, loses ground on
+    both axes relative to DALL&middot;E&nbsp;2, and so does Ideogram&nbsp;3 relative to
+    Ideogram&nbsp;2.
+  </p>
+</div>
+
+<div class="container blog extra-large gray">
+  <div class="lv-narrow">
+    <div class="lv-key" aria-hidden="true">
+      <span><i style="--c:#2F6DB5"></i>Midjourney and Stable Diffusion</span>
+      <span><i style="--c:#C2407E"></i>DALL&middot;E and Ideogram</span>
+      <span><i class="dot" style="--c:#b9bec3"></i>other models</span>
+    </div>
+    <div class="lv-fit" id="f4Chart"></div>
+  </div>
+  <p class="caption">
+    <b>Where each release sits relative to stock photos and art.</b> Each arrow follows one family
+    from its first release to its latest, with the releases in between marked by dots; the gray
+    dots are the remaining models. Similarity is the cosine similarity between a model&rsquo;s
+    profile and the profile of each reference set.
+  </p>
+</div>
+
+<div class="container blog main">
+  <p class="text">
+    So where did DALL&middot;E&nbsp;3 go? Its profile answers this directly. Compared with
+    DALL&middot;E&nbsp;2, it dropped <i>2D Art</i> and <i>Reflective Surface</i>, and picked up
+    <i>Dramatic Framing</i>, <i>Biophilic</i>, and <i>Chiaroscuro</i>: a more ornamental,
+    dramatically lit look that moves it away from both references.
+  </p>
+</div>
+
+<div class="container blog extra-large gray">
+  <div class="lv-split f4b lv-narrow">
+    <div>
+      <p class="lv-figlab">What DALL&middot;E&nbsp;3 dropped and picked up</p>
+      <div class="lv-fit" id="dalleChart"></div>
+    </div>
+    <div>
+      <p class="lv-figlab">The same shift on identical prompts</p>
+      <div id="dallePairs"></div>
+    </div>
+  </div>
+  <p class="caption">
+    <b>The DALL&middot;E&nbsp;2 to 3 update.</b> <i>Left:</i> the concepts whose mean activation
+    changed most between DALL&middot;E&nbsp;2 and 3, the largest within-family move we found.
+    <i>Right:</i> the same shift, illustrated with images from both models on identical prompts.
   </p>
 </div>
 
@@ -448,7 +561,7 @@ const A = {"left": [{"label": "Clay", "ang": 50, "r": 1.0, "w": 170, "src": "ass
 const S = {"walls": [{"prompt": "a pair of worn leather boots", "img": {"dall_e_2": "assets/figures/roster-wall/main_o062/dall_e_2.jpg", "flux1_dev": "assets/figures/roster-wall/main_o062/flux1_dev.jpg", "flux1_pro": "assets/figures/roster-wall/main_o062/flux1_pro.jpg", "ideogram_v2": "assets/figures/roster-wall/main_o062/ideogram_v2.jpg", "ideogram_v3": "assets/figures/roster-wall/main_o062/ideogram_v3.jpg", "lumina_v2": "assets/figures/roster-wall/main_o062/lumina_v2.jpg", "midjourney_v6": "assets/figures/roster-wall/main_o062/midjourney_v6.jpg", "midjourney_v6_1": "assets/figures/roster-wall/main_o062/midjourney_v6_1.jpg", "midjourney_v7": "assets/figures/roster-wall/main_o062/midjourney_v7.jpg", "nanobanana": "assets/figures/roster-wall/main_o062/nanobanana.jpg", "omnigen_v1": "assets/figures/roster-wall/main_o062/omnigen_v1.jpg", "qwen_image": "assets/figures/roster-wall/main_o062/qwen_image.jpg", "recraft_v3": "assets/figures/roster-wall/main_o062/recraft_v3.jpg", "sd15": "assets/figures/roster-wall/main_o062/sd15.jpg", "sd3_medium": "assets/figures/roster-wall/main_o062/sd3_medium.jpg", "sdxl_base": "assets/figures/roster-wall/main_o062/sdxl_base.jpg"}}, {"prompt": "a linen bag on a stone floor", "img": {"aurav2": "assets/figures/roster-wall/main_o079/aurav2.jpg", "dall_e_2": "assets/figures/roster-wall/main_o079/dall_e_2.jpg", "flux1_pro": "assets/figures/roster-wall/main_o079/flux1_pro.jpg", "flux1_schnell": "assets/figures/roster-wall/main_o079/flux1_schnell.jpg", "gpt_image_1": "assets/figures/roster-wall/main_o079/gpt_image_1.jpg", "hidream_full": "assets/figures/roster-wall/main_o079/hidream_full.jpg", "ideogram_v3": "assets/figures/roster-wall/main_o079/ideogram_v3.jpg", "imagen_3": "assets/figures/roster-wall/main_o079/imagen_3.jpg", "imagen_4": "assets/figures/roster-wall/main_o079/imagen_4.jpg", "midjourney_v6": "assets/figures/roster-wall/main_o079/midjourney_v6.jpg", "midjourney_v6_1": "assets/figures/roster-wall/main_o079/midjourney_v6_1.jpg", "midjourney_v7": "assets/figures/roster-wall/main_o079/midjourney_v7.jpg", "qwen_image": "assets/figures/roster-wall/main_o079/qwen_image.jpg", "sd15": "assets/figures/roster-wall/main_o079/sd15.jpg", "sd35_large": "assets/figures/roster-wall/main_o079/sd35_large.jpg", "sd35_medium": "assets/figures/roster-wall/main_o079/sd35_medium.jpg", "sdxl_base": "assets/figures/roster-wall/main_o079/sdxl_base.jpg"}}, {"prompt": "a laundry line between two houses", "img": {"aurav2": "assets/figures/roster-wall/main_s024/aurav2.jpg", "dall_e_2": "assets/figures/roster-wall/main_s024/dall_e_2.jpg", "dall_e_3": "assets/figures/roster-wall/main_s024/dall_e_3.jpg", "flux1_dev": "assets/figures/roster-wall/main_s024/flux1_dev.jpg", "flux1_pro": "assets/figures/roster-wall/main_s024/flux1_pro.jpg", "flux1_schnell": "assets/figures/roster-wall/main_s024/flux1_schnell.jpg", "flux1_ultra": "assets/figures/roster-wall/main_s024/flux1_ultra.jpg", "imagen_3": "assets/figures/roster-wall/main_s024/imagen_3.jpg", "imagen_4": "assets/figures/roster-wall/main_s024/imagen_4.jpg", "lumina_v2": "assets/figures/roster-wall/main_s024/lumina_v2.jpg", "nanobanana": "assets/figures/roster-wall/main_s024/nanobanana.jpg", "qwen_image": "assets/figures/roster-wall/main_s024/qwen_image.jpg", "recraft_v3": "assets/figures/roster-wall/main_s024/recraft_v3.jpg", "sd35_large": "assets/figures/roster-wall/main_s024/sd35_large.jpg", "sd35_medium": "assets/figures/roster-wall/main_s024/sd35_medium.jpg", "sdxl_base": "assets/figures/roster-wall/main_s024/sdxl_base.jpg"}}], "voc": [{"name": "Watercolor", "cat": "Artistic Aesthetics", "proto": "assets/figures/concept-spotlight/concepts/concept_18858/steered.jpg", "pos": ["assets/figures/concept-spotlight/concepts/concept_18858/positives/1.jpg", "assets/figures/concept-spotlight/concepts/concept_18858/positives/2.jpg", "assets/figures/concept-spotlight/concepts/concept_18858/positives/3.jpg", "assets/figures/concept-spotlight/concepts/concept_18858/positives/4.jpg"]}, {"name": "Chiaroscuro", "cat": "Lighting & Shading", "proto": "assets/figures/concept-spotlight/concepts/concept_05205/steered.jpg", "pos": ["assets/figures/concept-spotlight/concepts/concept_05205/positives/1.jpg", "assets/figures/concept-spotlight/concepts/concept_05205/positives/2.jpg", "assets/figures/concept-spotlight/concepts/concept_05205/positives/3.jpg", "assets/figures/concept-spotlight/concepts/concept_05205/positives/4.jpg"]}, {"name": "Specular Highlight", "cat": "Reflectivity", "proto": "assets/figures/concept-spotlight/concepts/concept_17576/steered.jpg", "pos": ["assets/figures/concept-spotlight/concepts/concept_17576/positives/1.jpg", "assets/figures/concept-spotlight/concepts/concept_17576/positives/2.jpg", "assets/figures/concept-spotlight/concepts/concept_17576/positives/3.jpg", "assets/figures/concept-spotlight/concepts/concept_17576/positives/4.jpg"]}, {"name": "Cross-stitch", "cat": "Texture & Material", "proto": "assets/figures/concept-spotlight/concepts/concept_01282/steered.jpg", "pos": ["assets/figures/concept-spotlight/concepts/concept_01282/positives/1.jpg", "assets/figures/concept-spotlight/concepts/concept_01282/positives/2.jpg", "assets/figures/concept-spotlight/concepts/concept_01282/positives/3.jpg", "assets/figures/concept-spotlight/concepts/concept_01282/positives/4.jpg"]}, {"name": "Pink", "cat": "Color", "proto": "assets/figures/concept-spotlight/concepts/concept_02458/steered.jpg", "pos": ["assets/figures/concept-spotlight/concepts/concept_02458/positives/1.jpg", "assets/figures/concept-spotlight/concepts/concept_02458/positives/2.jpg", "assets/figures/concept-spotlight/concepts/concept_02458/positives/3.jpg", "assets/figures/concept-spotlight/concepts/concept_02458/positives/4.jpg"]}, {"name": "Technical Drawing", "cat": "Form & Geometry", "proto": "assets/figures/concept-spotlight/concepts/concept_10979/steered.jpg", "pos": ["assets/figures/concept-spotlight/concepts/concept_10979/positives/1.jpg", "assets/figures/concept-spotlight/concepts/concept_10979/positives/2.jpg", "assets/figures/concept-spotlight/concepts/concept_10979/positives/3.jpg", "assets/figures/concept-spotlight/concepts/concept_10979/positives/4.jpg"]}, {"name": "Flat Design", "cat": "Artistic Aesthetics", "proto": "assets/figures/concept-spotlight/concepts/concept_03479/steered.jpg", "pos": ["assets/figures/concept-spotlight/concepts/concept_03479/positives/1.jpg", "assets/figures/concept-spotlight/concepts/concept_03479/positives/2.jpg", "assets/figures/concept-spotlight/concepts/concept_03479/positives/3.jpg", "assets/figures/concept-spotlight/concepts/concept_03479/positives/4.jpg"]}, {"name": "Glassy", "cat": "Texture & Material", "proto": "assets/figures/concept-spotlight/concepts/concept_18726/steered.jpg", "pos": ["assets/figures/concept-spotlight/concepts/concept_18726/positives/1.jpg", "assets/figures/concept-spotlight/concepts/concept_18726/positives/2.jpg", "assets/figures/concept-spotlight/concepts/concept_18726/positives/3.jpg", "assets/figures/concept-spotlight/concepts/concept_18726/positives/4.jpg"]}], "prof": {"aurav2": [{"name": "Redness", "z": 3.51, "t": ["assets/figures/profiles/aurav2/f00766_1.jpg", "assets/figures/profiles/aurav2/f00766_2.jpg", "assets/figures/profiles/aurav2/f00766_3.jpg"]}, {"name": "Distinct Pattern", "z": 2.11, "t": ["assets/figures/profiles/aurav2/f01812_1.jpg", "assets/figures/profiles/aurav2/f01812_2.jpg", "assets/figures/profiles/aurav2/f01812_3.jpg"]}, {"name": "Greenness", "z": 2.06, "t": ["assets/figures/profiles/aurav2/f01439_1.jpg", "assets/figures/profiles/aurav2/f01439_2.jpg", "assets/figures/profiles/aurav2/f01439_3.jpg"]}, {"name": "Graphic Style", "z": 1.8, "t": ["assets/figures/profiles/aurav2/f00379_1.jpg", "assets/figures/profiles/aurav2/f00379_2.jpg", "assets/figures/profiles/aurav2/f00379_3.jpg"]}, {"name": "Clip Art", "z": 1.73, "t": ["assets/figures/profiles/aurav2/f19294_1.jpg", "assets/figures/profiles/aurav2/f19294_2.jpg", "assets/figures/profiles/aurav2/f19294_3.jpg"]}], "dall_e_2": [{"name": "Specular highlights", "z": 3.59, "t": ["assets/figures/profiles/dall_e_2/f19520_1.jpg", "assets/figures/profiles/dall_e_2/f19520_2.jpg", "assets/figures/profiles/dall_e_2/f19520_3.jpg"]}, {"name": "Specular Highlights", "z": 3.48, "t": ["assets/figures/profiles/dall_e_2/f17576_1.jpg", "assets/figures/profiles/dall_e_2/f17576_2.jpg", "assets/figures/profiles/dall_e_2/f17576_3.jpg"]}, {"name": "Reflective Surface Definition", "z": 3.48, "t": ["assets/figures/profiles/dall_e_2/f07300_1.jpg", "assets/figures/profiles/dall_e_2/f07300_2.jpg", "assets/figures/profiles/dall_e_2/f07300_3.jpg"]}, {"name": "Gooey", "z": 3.04, "t": ["assets/figures/profiles/dall_e_2/f10604_1.jpg", "assets/figures/profiles/dall_e_2/f10604_2.jpg", "assets/figures/profiles/dall_e_2/f10604_3.jpg"]}, {"name": "Strong Outlines", "z": 2.97, "t": ["assets/figures/profiles/dall_e_2/f14223_1.jpg", "assets/figures/profiles/dall_e_2/f14223_2.jpg", "assets/figures/profiles/dall_e_2/f14223_3.jpg"]}], "dall_e_3": [{"name": "Dramatic Framing", "z": 3.99, "t": ["assets/figures/profiles/dall_e_3/f06278_1.jpg", "assets/figures/profiles/dall_e_3/f06278_2.jpg", "assets/figures/profiles/dall_e_3/f06278_3.jpg"]}, {"name": "Ornamentation", "z": 3.66, "t": ["assets/figures/profiles/dall_e_3/f09029_1.jpg", "assets/figures/profiles/dall_e_3/f09029_2.jpg", "assets/figures/profiles/dall_e_3/f09029_3.jpg"]}, {"name": "Iridescent Glow", "z": 3.52, "t": ["assets/figures/profiles/dall_e_3/f02534_1.jpg", "assets/figures/profiles/dall_e_3/f02534_2.jpg", "assets/figures/profiles/dall_e_3/f02534_3.jpg"]}, {"name": "Texture", "z": 3.49, "t": ["assets/figures/profiles/dall_e_3/f04544_1.jpg", "assets/figures/profiles/dall_e_3/f04544_2.jpg", "assets/figures/profiles/dall_e_3/f04544_3.jpg"]}, {"name": "Islamic Culture", "z": 3.45, "t": ["assets/figures/profiles/dall_e_3/f01104_1.jpg", "assets/figures/profiles/dall_e_3/f01104_2.jpg", "assets/figures/profiles/dall_e_3/f01104_3.jpg"]}], "flux1_dev": [{"name": "Color Cast", "z": 3.11, "t": ["assets/figures/profiles/flux1_dev/f00267_1.jpg", "assets/figures/profiles/flux1_dev/f00267_2.jpg", "assets/figures/profiles/flux1_dev/f00267_3.jpg"]}, {"name": "Facial texture", "z": 3.08, "t": ["assets/figures/profiles/flux1_dev/f07826_1.jpg", "assets/figures/profiles/flux1_dev/f07826_2.jpg", "assets/figures/profiles/flux1_dev/f07826_3.jpg"]}, {"name": "Scales and Spikes", "z": 2.9, "t": ["assets/figures/profiles/flux1_dev/f12084_1.jpg", "assets/figures/profiles/flux1_dev/f12084_2.jpg", "assets/figures/profiles/flux1_dev/f12084_3.jpg"]}, {"name": "Knobby tires", "z": 2.68, "t": ["assets/figures/profiles/flux1_dev/f03051_1.jpg", "assets/figures/profiles/flux1_dev/f03051_2.jpg", "assets/figures/profiles/flux1_dev/f03051_3.jpg"]}, {"name": "Orange color", "z": 1.92, "t": ["assets/figures/profiles/flux1_dev/f01560_1.jpg", "assets/figures/profiles/flux1_dev/f01560_2.jpg", "assets/figures/profiles/flux1_dev/f01560_3.jpg"]}], "flux1_pro": [{"name": "Illuminated Screen", "z": 3.03, "t": ["assets/figures/profiles/flux1_pro/f11224_1.jpg", "assets/figures/profiles/flux1_pro/f11224_2.jpg", "assets/figures/profiles/flux1_pro/f11224_3.jpg"]}, {"name": "Focused Specular Highlights", "z": 3.01, "t": ["assets/figures/profiles/flux1_pro/f06905_1.jpg", "assets/figures/profiles/flux1_pro/f06905_2.jpg", "assets/figures/profiles/flux1_pro/f06905_3.jpg"]}, {"name": "Luster", "z": 2.47, "t": ["assets/figures/profiles/flux1_pro/f19755_1.jpg", "assets/figures/profiles/flux1_pro/f19755_2.jpg", "assets/figures/profiles/flux1_pro/f19755_3.jpg"]}, {"name": "White on white", "z": 2.13, "t": ["assets/figures/profiles/flux1_pro/f03785_1.jpg", "assets/figures/profiles/flux1_pro/f03785_2.jpg", "assets/figures/profiles/flux1_pro/f03785_3.jpg"]}, {"name": "Pink", "z": 1.97, "t": ["assets/figures/profiles/flux1_pro/f02458_1.jpg", "assets/figures/profiles/flux1_pro/f02458_2.jpg", "assets/figures/profiles/flux1_pro/f02458_3.jpg"]}], "flux1_schnell": [{"name": "Yellowness", "z": 3.3, "t": ["assets/figures/profiles/flux1_schnell/f08077_1.jpg", "assets/figures/profiles/flux1_schnell/f08077_2.jpg", "assets/figures/profiles/flux1_schnell/f08077_3.jpg"]}, {"name": "Orange Color", "z": 2.71, "t": ["assets/figures/profiles/flux1_schnell/f03676_1.jpg", "assets/figures/profiles/flux1_schnell/f03676_2.jpg", "assets/figures/profiles/flux1_schnell/f03676_3.jpg"]}, {"name": "Lighting", "z": 2.67, "t": ["assets/figures/profiles/flux1_schnell/f11931_1.jpg", "assets/figures/profiles/flux1_schnell/f11931_2.jpg", "assets/figures/profiles/flux1_schnell/f11931_3.jpg"]}, {"name": "Vanishing Point Corridor", "z": 2.1, "t": ["assets/figures/profiles/flux1_schnell/f01560_1.jpg", "assets/figures/profiles/flux1_schnell/f01560_2.jpg", "assets/figures/profiles/flux1_schnell/f01560_3.jpg"]}, {"name": "Vanishing Point Corridor", "z": 1.93, "t": ["assets/figures/profiles/flux1_schnell/f07243_1.jpg", "assets/figures/profiles/flux1_schnell/f07243_2.jpg", "assets/figures/profiles/flux1_schnell/f07243_3.jpg"]}], "flux1_ultra": [{"name": "Screen glow", "z": 3.02, "t": ["assets/figures/profiles/flux1_ultra/f16563_1.jpg", "assets/figures/profiles/flux1_ultra/f16563_2.jpg", "assets/figures/profiles/flux1_ultra/f16563_3.jpg"]}, {"name": "Purple", "z": 2.6, "t": ["assets/figures/profiles/flux1_ultra/f10616_1.jpg", "assets/figures/profiles/flux1_ultra/f10616_2.jpg", "assets/figures/profiles/flux1_ultra/f10616_3.jpg"]}, {"name": "Luster", "z": 2.33, "t": ["assets/figures/profiles/flux1_ultra/f13847_1.jpg", "assets/figures/profiles/flux1_ultra/f13847_2.jpg", "assets/figures/profiles/flux1_ultra/f13847_3.jpg"]}, {"name": "Circular Graphic", "z": 2.07, "t": ["assets/figures/profiles/flux1_ultra/f17687_1.jpg", "assets/figures/profiles/flux1_ultra/f17687_2.jpg", "assets/figures/profiles/flux1_ultra/f17687_3.jpg"]}, {"name": "Pink", "z": 1.86, "t": ["assets/figures/profiles/flux1_ultra/f02458_1.jpg", "assets/figures/profiles/flux1_ultra/f02458_2.jpg", "assets/figures/profiles/flux1_ultra/f02458_3.jpg"]}], "gpt_image_1": [{"name": "Punch hole", "z": 3.85, "t": ["assets/figures/profiles/gpt_image_1/f09985_1.jpg", "assets/figures/profiles/gpt_image_1/f09985_2.jpg", "assets/figures/profiles/gpt_image_1/f09985_3.jpg"]}, {"name": "Soft Orbs", "z": 2.87, "t": ["assets/figures/profiles/gpt_image_1/f18503_1.jpg", "assets/figures/profiles/gpt_image_1/f18503_2.jpg", "assets/figures/profiles/gpt_image_1/f18503_3.jpg"]}, {"name": "Strong outlines", "z": 2.34, "t": ["assets/figures/profiles/gpt_image_1/f14223_1.jpg", "assets/figures/profiles/gpt_image_1/f14223_2.jpg", "assets/figures/profiles/gpt_image_1/f14223_3.jpg"]}, {"name": "Spots", "z": 2.3, "t": ["assets/figures/profiles/gpt_image_1/f11616_1.jpg", "assets/figures/profiles/gpt_image_1/f11616_2.jpg", "assets/figures/profiles/gpt_image_1/f11616_3.jpg"]}, {"name": "Vividness", "z": 2.27, "t": ["assets/figures/profiles/gpt_image_1/f13855_1.jpg", "assets/figures/profiles/gpt_image_1/f13855_2.jpg", "assets/figures/profiles/gpt_image_1/f13855_3.jpg"]}], "hidream_full": [{"name": "Ornamentation", "z": 3.67, "t": ["assets/figures/profiles/hidream_full/f01887_1.jpg", "assets/figures/profiles/hidream_full/f01887_2.jpg", "assets/figures/profiles/hidream_full/f01887_3.jpg"]}, {"name": "Ornate Rug Patterns", "z": 2.99, "t": ["assets/figures/profiles/hidream_full/f05179_1.jpg", "assets/figures/profiles/hidream_full/f05179_2.jpg", "assets/figures/profiles/hidream_full/f05179_3.jpg"]}, {"name": "Blonde hair", "z": 2.39, "t": ["assets/figures/profiles/hidream_full/f07053_1.jpg", "assets/figures/profiles/hidream_full/f07053_2.jpg", "assets/figures/profiles/hidream_full/f07053_3.jpg"]}, {"name": "2D Art", "z": 2.25, "t": ["assets/figures/profiles/hidream_full/f13625_1.jpg", "assets/figures/profiles/hidream_full/f13625_2.jpg", "assets/figures/profiles/hidream_full/f13625_3.jpg"]}, {"name": "Old Age", "z": 2.2, "t": ["assets/figures/profiles/hidream_full/f11063_1.jpg", "assets/figures/profiles/hidream_full/f11063_2.jpg", "assets/figures/profiles/hidream_full/f11063_3.jpg"]}], "ideogram_v2": [{"name": "Compartmentalized Storage", "z": 2.72, "t": ["assets/figures/profiles/ideogram_v2/f04151_1.jpg", "assets/figures/profiles/ideogram_v2/f04151_2.jpg", "assets/figures/profiles/ideogram_v2/f04151_3.jpg"]}, {"name": "Reflective transparency", "z": 2.53, "t": ["assets/figures/profiles/ideogram_v2/f06462_1.jpg", "assets/figures/profiles/ideogram_v2/f06462_2.jpg", "assets/figures/profiles/ideogram_v2/f06462_3.jpg"]}, {"name": "Red Hair", "z": 1.99, "t": ["assets/figures/profiles/ideogram_v2/f08320_1.jpg", "assets/figures/profiles/ideogram_v2/f08320_2.jpg", "assets/figures/profiles/ideogram_v2/f08320_3.jpg"]}, {"name": "Skin folds", "z": 1.91, "t": ["assets/figures/profiles/ideogram_v2/f15793_1.jpg", "assets/figures/profiles/ideogram_v2/f15793_2.jpg", "assets/figures/profiles/ideogram_v2/f15793_3.jpg"]}, {"name": "Central Gather", "z": 1.82, "t": ["assets/figures/profiles/ideogram_v2/f05885_1.jpg", "assets/figures/profiles/ideogram_v2/f05885_2.jpg", "assets/figures/profiles/ideogram_v2/f05885_3.jpg"]}], "ideogram_v3": [{"name": "Reddish Hue", "z": 4.48, "t": ["assets/figures/profiles/ideogram_v3/f13479_1.jpg", "assets/figures/profiles/ideogram_v3/f13479_2.jpg", "assets/figures/profiles/ideogram_v3/f13479_3.jpg"]}, {"name": "Window Glass", "z": 3.23, "t": ["assets/figures/profiles/ideogram_v3/f11619_1.jpg", "assets/figures/profiles/ideogram_v3/f11619_2.jpg", "assets/figures/profiles/ideogram_v3/f11619_3.jpg"]}, {"name": "Specular Highlight", "z": 3.13, "t": ["assets/figures/profiles/ideogram_v3/f04442_1.jpg", "assets/figures/profiles/ideogram_v3/f04442_2.jpg", "assets/figures/profiles/ideogram_v3/f04442_3.jpg"]}, {"name": "Ribbing", "z": 2.85, "t": ["assets/figures/profiles/ideogram_v3/f07112_1.jpg", "assets/figures/profiles/ideogram_v3/f07112_2.jpg", "assets/figures/profiles/ideogram_v3/f07112_3.jpg"]}, {"name": "Red Hair", "z": 2.58, "t": ["assets/figures/profiles/ideogram_v3/f08320_1.jpg", "assets/figures/profiles/ideogram_v3/f08320_2.jpg", "assets/figures/profiles/ideogram_v3/f08320_3.jpg"]}], "imagen_3": [{"name": "Fluted Pie Crust", "z": 3.26, "t": ["assets/figures/profiles/imagen_3/f00623_1.jpg", "assets/figures/profiles/imagen_3/f00623_2.jpg", "assets/figures/profiles/imagen_3/f00623_3.jpg"]}, {"name": "Smocking", "z": 2.68, "t": ["assets/figures/profiles/imagen_3/f00812_1.jpg", "assets/figures/profiles/imagen_3/f00812_2.jpg", "assets/figures/profiles/imagen_3/f00812_3.jpg"]}, {"name": "Glow", "z": 2.31, "t": ["assets/figures/profiles/imagen_3/f15650_1.jpg", "assets/figures/profiles/imagen_3/f15650_2.jpg", "assets/figures/profiles/imagen_3/f15650_3.jpg"]}, {"name": "Wiry fur", "z": 1.75, "t": ["assets/figures/profiles/imagen_3/f10267_1.jpg", "assets/figures/profiles/imagen_3/f10267_2.jpg", "assets/figures/profiles/imagen_3/f10267_3.jpg"]}, {"name": "Polychromatic", "z": 1.72, "t": ["assets/figures/profiles/imagen_3/f14497_1.jpg", "assets/figures/profiles/imagen_3/f14497_2.jpg", "assets/figures/profiles/imagen_3/f14497_3.jpg"]}], "imagen_4": [{"name": "Glow", "z": 1.79, "t": ["assets/figures/profiles/imagen_4/f15650_1.jpg", "assets/figures/profiles/imagen_4/f15650_2.jpg", "assets/figures/profiles/imagen_4/f15650_3.jpg"]}, {"name": "Distinct reflected light sources", "z": 1.58, "t": ["assets/figures/profiles/imagen_4/f14842_1.jpg", "assets/figures/profiles/imagen_4/f14842_2.jpg", "assets/figures/profiles/imagen_4/f14842_3.jpg"]}, {"name": "Chiaroscuro", "z": 1.5, "t": ["assets/figures/profiles/imagen_4/f11193_1.jpg", "assets/figures/profiles/imagen_4/f11193_2.jpg", "assets/figures/profiles/imagen_4/f11193_3.jpg"]}, {"name": "Luster", "z": 1.39, "t": ["assets/figures/profiles/imagen_4/f03744_1.jpg", "assets/figures/profiles/imagen_4/f03744_2.jpg", "assets/figures/profiles/imagen_4/f03744_3.jpg"]}, {"name": "Graphic Elements", "z": 1.37, "t": ["assets/figures/profiles/imagen_4/f14988_1.jpg", "assets/figures/profiles/imagen_4/f14988_2.jpg", "assets/figures/profiles/imagen_4/f14988_3.jpg"]}], "lumina_v2": [{"name": "Luster", "z": 2.82, "t": ["assets/figures/profiles/lumina_v2/f13847_1.jpg", "assets/figures/profiles/lumina_v2/f13847_2.jpg", "assets/figures/profiles/lumina_v2/f13847_3.jpg"]}, {"name": "Vertical Elongation", "z": 2.24, "t": ["assets/figures/profiles/lumina_v2/f03753_1.jpg", "assets/figures/profiles/lumina_v2/f03753_2.jpg", "assets/figures/profiles/lumina_v2/f03753_3.jpg"]}, {"name": "Traditional Japan", "z": 1.78, "t": ["assets/figures/profiles/lumina_v2/f08949_1.jpg", "assets/figures/profiles/lumina_v2/f08949_2.jpg", "assets/figures/profiles/lumina_v2/f08949_3.jpg"]}, {"name": "Rolled", "z": 1.55, "t": ["assets/figures/profiles/lumina_v2/f19968_1.jpg", "assets/figures/profiles/lumina_v2/f19968_2.jpg", "assets/figures/profiles/lumina_v2/f19968_3.jpg"]}, {"name": "Modeled Lighting", "z": 1.34, "t": ["assets/figures/profiles/lumina_v2/f12132_1.jpg", "assets/figures/profiles/lumina_v2/f12132_2.jpg", "assets/figures/profiles/lumina_v2/f12132_3.jpg"]}], "midjourney_v6": [{"name": "Geometric Painting", "z": 3.81, "t": ["assets/figures/profiles/midjourney_v6/f15275_1.jpg", "assets/figures/profiles/midjourney_v6/f15275_2.jpg", "assets/figures/profiles/midjourney_v6/f15275_3.jpg"]}, {"name": "Collage", "z": 3.55, "t": ["assets/figures/profiles/midjourney_v6/f03905_1.jpg", "assets/figures/profiles/midjourney_v6/f03905_2.jpg", "assets/figures/profiles/midjourney_v6/f03905_3.jpg"]}, {"name": "Composition", "z": 3.46, "t": ["assets/figures/profiles/midjourney_v6/f16614_1.jpg", "assets/figures/profiles/midjourney_v6/f16614_2.jpg", "assets/figures/profiles/midjourney_v6/f16614_3.jpg"]}, {"name": "Vibrant Glow", "z": 3.32, "t": ["assets/figures/profiles/midjourney_v6/f09583_1.jpg", "assets/figures/profiles/midjourney_v6/f09583_2.jpg", "assets/figures/profiles/midjourney_v6/f09583_3.jpg"]}, {"name": "Shabby Chic", "z": 2.86, "t": ["assets/figures/profiles/midjourney_v6/f17475_1.jpg", "assets/figures/profiles/midjourney_v6/f17475_2.jpg", "assets/figures/profiles/midjourney_v6/f17475_3.jpg"]}], "midjourney_v6_1": [{"name": "Visual Detail", "z": 3.6, "t": ["assets/figures/profiles/midjourney_v6_1/f07586_1.jpg", "assets/figures/profiles/midjourney_v6_1/f07586_2.jpg", "assets/figures/profiles/midjourney_v6_1/f07586_3.jpg"]}, {"name": "Vibrant Glow", "z": 3.15, "t": ["assets/figures/profiles/midjourney_v6_1/f09583_1.jpg", "assets/figures/profiles/midjourney_v6_1/f09583_2.jpg", "assets/figures/profiles/midjourney_v6_1/f09583_3.jpg"]}, {"name": "Thick Brushwork", "z": 3.02, "t": ["assets/figures/profiles/midjourney_v6_1/f18297_1.jpg", "assets/figures/profiles/midjourney_v6_1/f18297_2.jpg", "assets/figures/profiles/midjourney_v6_1/f18297_3.jpg"]}, {"name": "Collage", "z": 2.99, "t": ["assets/figures/profiles/midjourney_v6_1/f03905_1.jpg", "assets/figures/profiles/midjourney_v6_1/f03905_2.jpg", "assets/figures/profiles/midjourney_v6_1/f03905_3.jpg"]}, {"name": "Chiaroscuro", "z": 2.77, "t": ["assets/figures/profiles/midjourney_v6_1/f05205_1.jpg", "assets/figures/profiles/midjourney_v6_1/f05205_2.jpg", "assets/figures/profiles/midjourney_v6_1/f05205_3.jpg"]}], "midjourney_v7": [{"name": "Stitched Fabric", "z": 3.37, "t": ["assets/figures/profiles/midjourney_v7/f03489_1.jpg", "assets/figures/profiles/midjourney_v7/f03489_2.jpg", "assets/figures/profiles/midjourney_v7/f03489_3.jpg"]}, {"name": "Shading", "z": 3.1, "t": ["assets/figures/profiles/midjourney_v7/f15400_1.jpg", "assets/figures/profiles/midjourney_v7/f15400_2.jpg", "assets/figures/profiles/midjourney_v7/f15400_3.jpg"]}, {"name": "Distinct Pattern", "z": 3.05, "t": ["assets/figures/profiles/midjourney_v7/f01812_1.jpg", "assets/figures/profiles/midjourney_v7/f01812_2.jpg", "assets/figures/profiles/midjourney_v7/f01812_3.jpg"]}, {"name": "Focal Glow", "z": 3.03, "t": ["assets/figures/profiles/midjourney_v7/f16666_1.jpg", "assets/figures/profiles/midjourney_v7/f16666_2.jpg", "assets/figures/profiles/midjourney_v7/f16666_3.jpg"]}, {"name": "Audio", "z": 2.87, "t": ["assets/figures/profiles/midjourney_v7/f15661_1.jpg", "assets/figures/profiles/midjourney_v7/f15661_2.jpg", "assets/figures/profiles/midjourney_v7/f15661_3.jpg"]}], "nanobanana": [{"name": "Lustre", "z": 3.27, "t": ["assets/figures/profiles/nanobanana/f04965_1.jpg", "assets/figures/profiles/nanobanana/f04965_2.jpg", "assets/figures/profiles/nanobanana/f04965_3.jpg"]}, {"name": "Photorealism", "z": 3.15, "t": ["assets/figures/profiles/nanobanana/f12104_1.jpg", "assets/figures/profiles/nanobanana/f12104_2.jpg", "assets/figures/profiles/nanobanana/f12104_3.jpg"]}, {"name": "Britishness", "z": 3.02, "t": ["assets/figures/profiles/nanobanana/f05882_1.jpg", "assets/figures/profiles/nanobanana/f05882_2.jpg", "assets/figures/profiles/nanobanana/f05882_3.jpg"]}, {"name": "Fabric", "z": 2.7, "t": ["assets/figures/profiles/nanobanana/f03180_1.jpg", "assets/figures/profiles/nanobanana/f03180_2.jpg", "assets/figures/profiles/nanobanana/f03180_3.jpg"]}, {"name": "Knitted texture", "z": 2.65, "t": ["assets/figures/profiles/nanobanana/f13911_1.jpg", "assets/figures/profiles/nanobanana/f13911_2.jpg", "assets/figures/profiles/nanobanana/f13911_3.jpg"]}], "omnigen_v1": [{"name": "Surface Texture", "z": 3.49, "t": ["assets/figures/profiles/omnigen_v1/f00713_1.jpg", "assets/figures/profiles/omnigen_v1/f00713_2.jpg", "assets/figures/profiles/omnigen_v1/f00713_3.jpg"]}, {"name": "Shadows", "z": 3.02, "t": ["assets/figures/profiles/omnigen_v1/f02844_1.jpg", "assets/figures/profiles/omnigen_v1/f02844_2.jpg", "assets/figures/profiles/omnigen_v1/f02844_3.jpg"]}, {"name": "Technical Drawing", "z": 2.92, "t": ["assets/figures/profiles/omnigen_v1/f10979_1.jpg", "assets/figures/profiles/omnigen_v1/f10979_2.jpg", "assets/figures/profiles/omnigen_v1/f10979_3.jpg"]}, {"name": "Luster", "z": 2.5, "t": ["assets/figures/profiles/omnigen_v1/f03744_1.jpg", "assets/figures/profiles/omnigen_v1/f03744_2.jpg", "assets/figures/profiles/omnigen_v1/f03744_3.jpg"]}, {"name": "Stratified Forms", "z": 2.3, "t": ["assets/figures/profiles/omnigen_v1/f02828_1.jpg", "assets/figures/profiles/omnigen_v1/f02828_2.jpg", "assets/figures/profiles/omnigen_v1/f02828_3.jpg"]}], "qwen_image": [{"name": "Solid Color", "z": 3.09, "t": ["assets/figures/profiles/qwen_image/f03207_1.jpg", "assets/figures/profiles/qwen_image/f03207_2.jpg", "assets/figures/profiles/qwen_image/f03207_3.jpg"]}, {"name": "Clothing bulge", "z": 2.64, "t": ["assets/figures/profiles/qwen_image/f17384_1.jpg", "assets/figures/profiles/qwen_image/f17384_2.jpg", "assets/figures/profiles/qwen_image/f17384_3.jpg"]}, {"name": "Polished metal reflections", "z": 2.32, "t": ["assets/figures/profiles/qwen_image/f02838_1.jpg", "assets/figures/profiles/qwen_image/f02838_2.jpg", "assets/figures/profiles/qwen_image/f02838_3.jpg"]}, {"name": "Dark Hair", "z": 2.16, "t": ["assets/figures/profiles/qwen_image/f10244_1.jpg", "assets/figures/profiles/qwen_image/f10244_2.jpg", "assets/figures/profiles/qwen_image/f10244_3.jpg"]}, {"name": "Reflectivity", "z": 2.13, "t": ["assets/figures/profiles/qwen_image/f20297_1.jpg", "assets/figures/profiles/qwen_image/f20297_2.jpg", "assets/figures/profiles/qwen_image/f20297_3.jpg"]}], "recraft_v3": [{"name": "Blurred Environmental Reflections", "z": 3.64, "t": ["assets/figures/profiles/recraft_v3/f16419_1.jpg", "assets/figures/profiles/recraft_v3/f16419_2.jpg", "assets/figures/profiles/recraft_v3/f16419_3.jpg"]}, {"name": "Soft Shading", "z": 3.21, "t": ["assets/figures/profiles/recraft_v3/f10310_1.jpg", "assets/figures/profiles/recraft_v3/f10310_2.jpg", "assets/figures/profiles/recraft_v3/f10310_3.jpg"]}, {"name": "Soft Glow", "z": 3.11, "t": ["assets/figures/profiles/recraft_v3/f00070_1.jpg", "assets/figures/profiles/recraft_v3/f00070_2.jpg", "assets/figures/profiles/recraft_v3/f00070_3.jpg"]}, {"name": "Vanishing Point Corridor", "z": 3.05, "t": ["assets/figures/profiles/recraft_v3/f07243_1.jpg", "assets/figures/profiles/recraft_v3/f07243_2.jpg", "assets/figures/profiles/recraft_v3/f07243_3.jpg"]}, {"name": "Reflected Light Focus", "z": 2.82, "t": ["assets/figures/profiles/recraft_v3/f13108_1.jpg", "assets/figures/profiles/recraft_v3/f13108_2.jpg", "assets/figures/profiles/recraft_v3/f13108_3.jpg"]}], "sd15": [{"name": "Sheen", "z": 4.41, "t": ["assets/figures/profiles/sd15/f00242_1.jpg", "assets/figures/profiles/sd15/f00242_2.jpg", "assets/figures/profiles/sd15/f00242_3.jpg"]}, {"name": "Transparency", "z": 4.39, "t": ["assets/figures/profiles/sd15/f04936_1.jpg", "assets/figures/profiles/sd15/f04936_2.jpg", "assets/figures/profiles/sd15/f04936_3.jpg"]}, {"name": "Texture", "z": 4.35, "t": ["assets/figures/profiles/sd15/f07731_1.jpg", "assets/figures/profiles/sd15/f07731_2.jpg", "assets/figures/profiles/sd15/f07731_3.jpg"]}, {"name": "Aerial Perspective", "z": 4.09, "t": ["assets/figures/profiles/sd15/f05851_1.jpg", "assets/figures/profiles/sd15/f05851_2.jpg", "assets/figures/profiles/sd15/f05851_3.jpg"]}, {"name": "Crowding", "z": 3.97, "t": ["assets/figures/profiles/sd15/f07084_1.jpg", "assets/figures/profiles/sd15/f07084_2.jpg", "assets/figures/profiles/sd15/f07084_3.jpg"]}], "sd35_large": [{"name": "Specularity", "z": 2.76, "t": ["assets/figures/profiles/sd35_large/f00659_1.jpg", "assets/figures/profiles/sd35_large/f00659_2.jpg", "assets/figures/profiles/sd35_large/f00659_3.jpg"]}, {"name": "Stitched Fabric", "z": 2.44, "t": ["assets/figures/profiles/sd35_large/f03489_1.jpg", "assets/figures/profiles/sd35_large/f03489_2.jpg", "assets/figures/profiles/sd35_large/f03489_3.jpg"]}, {"name": "Chinese", "z": 2.37, "t": ["assets/figures/profiles/sd35_large/f18011_1.jpg", "assets/figures/profiles/sd35_large/f18011_2.jpg", "assets/figures/profiles/sd35_large/f18011_3.jpg"]}, {"name": "Fabric pattern", "z": 2.09, "t": ["assets/figures/profiles/sd35_large/f12535_1.jpg", "assets/figures/profiles/sd35_large/f12535_2.jpg", "assets/figures/profiles/sd35_large/f12535_3.jpg"]}, {"name": "Blueness", "z": 2.0, "t": ["assets/figures/profiles/sd35_large/f03315_1.jpg", "assets/figures/profiles/sd35_large/f03315_2.jpg", "assets/figures/profiles/sd35_large/f03315_3.jpg"]}], "sd35_medium": [{"name": "Mirror-smooth surface reflections", "z": 2.64, "t": ["assets/figures/profiles/sd35_medium/f11392_1.jpg", "assets/figures/profiles/sd35_medium/f11392_2.jpg", "assets/figures/profiles/sd35_medium/f11392_3.jpg"]}, {"name": "Long hair", "z": 1.79, "t": ["assets/figures/profiles/sd35_medium/f02761_1.jpg", "assets/figures/profiles/sd35_medium/f02761_2.jpg", "assets/figures/profiles/sd35_medium/f02761_3.jpg"]}, {"name": "Luster", "z": 1.53, "t": ["assets/figures/profiles/sd35_medium/f19755_1.jpg", "assets/figures/profiles/sd35_medium/f19755_2.jpg", "assets/figures/profiles/sd35_medium/f19755_3.jpg"]}, {"name": "Soft Glow", "z": 1.51, "t": ["assets/figures/profiles/sd35_medium/f00070_1.jpg", "assets/figures/profiles/sd35_medium/f00070_2.jpg", "assets/figures/profiles/sd35_medium/f00070_3.jpg"]}, {"name": "Surface Texture", "z": 1.49, "t": ["assets/figures/profiles/sd35_medium/f00713_1.jpg", "assets/figures/profiles/sd35_medium/f00713_2.jpg", "assets/figures/profiles/sd35_medium/f00713_3.jpg"]}], "sd3_medium": [{"name": "Shading", "z": 3.76, "t": ["assets/figures/profiles/sd3_medium/f06000_1.jpg", "assets/figures/profiles/sd3_medium/f06000_2.jpg", "assets/figures/profiles/sd3_medium/f06000_3.jpg"]}, {"name": "Illustration", "z": 2.82, "t": ["assets/figures/profiles/sd3_medium/f11479_1.jpg", "assets/figures/profiles/sd3_medium/f11479_2.jpg", "assets/figures/profiles/sd3_medium/f11479_3.jpg"]}, {"name": "Soft Glow", "z": 2.45, "t": ["assets/figures/profiles/sd3_medium/f00070_1.jpg", "assets/figures/profiles/sd3_medium/f00070_2.jpg", "assets/figures/profiles/sd3_medium/f00070_3.jpg"]}, {"name": "Reflected environmental patterns", "z": 2.23, "t": ["assets/figures/profiles/sd3_medium/f08516_1.jpg", "assets/figures/profiles/sd3_medium/f08516_2.jpg", "assets/figures/profiles/sd3_medium/f08516_3.jpg"]}, {"name": "Cross-stitch", "z": 2.06, "t": ["assets/figures/profiles/sd3_medium/f01282_1.jpg", "assets/figures/profiles/sd3_medium/f01282_2.jpg", "assets/figures/profiles/sd3_medium/f01282_3.jpg"]}], "sdxl_base": [{"name": "Color Cast", "z": 2.05, "t": ["assets/figures/profiles/sdxl_base/f00267_1.jpg", "assets/figures/profiles/sdxl_base/f00267_2.jpg", "assets/figures/profiles/sdxl_base/f00267_3.jpg"]}, {"name": "Vaporwave Aesthetic", "z": 1.98, "t": ["assets/figures/profiles/sdxl_base/f15526_1.jpg", "assets/figures/profiles/sdxl_base/f15526_2.jpg", "assets/figures/profiles/sdxl_base/f15526_3.jpg"]}, {"name": "Elongated Specular Highlights", "z": 1.89, "t": ["assets/figures/profiles/sdxl_base/f02431_1.jpg", "assets/figures/profiles/sdxl_base/f02431_2.jpg", "assets/figures/profiles/sdxl_base/f02431_3.jpg"]}, {"name": "Psychedelic Reflections", "z": 1.85, "t": ["assets/figures/profiles/sdxl_base/f04193_1.jpg", "assets/figures/profiles/sdxl_base/f04193_2.jpg", "assets/figures/profiles/sdxl_base/f04193_3.jpg"]}, {"name": "Patina", "z": 1.81, "t": ["assets/figures/profiles/sdxl_base/f19953_1.jpg", "assets/figures/profiles/sdxl_base/f19953_2.jpg", "assets/figures/profiles/sdxl_base/f19953_3.jpg"]}]}, "steer": [{"name": "Water reflection", "proto": "assets/figures/concept-steering/steering/concept_00948/steered.jpg", "seq": ["assets/figures/concept-steering/steering/concept_00948/0.jpg", "assets/figures/concept-steering/steering/concept_00948/1.jpg", "assets/figures/concept-steering/steering/concept_00948/2.jpg", "assets/figures/concept-steering/steering/concept_00948/3.jpg", "assets/figures/concept-steering/steering/concept_00948/4.jpg"]}, {"name": "Pink", "proto": "assets/figures/concept-steering/steering/concept_02458/steered.jpg", "seq": ["assets/figures/concept-steering/steering/concept_02458/0.jpg", "assets/figures/concept-steering/steering/concept_02458/1.jpg", "assets/figures/concept-steering/steering/concept_02458/2.jpg", "assets/figures/concept-steering/steering/concept_02458/3.jpg", "assets/figures/concept-steering/steering/concept_02458/4.jpg"]}, {"name": "Faceted", "proto": "assets/figures/concept-steering/steering/concept_02662/steered.jpg", "seq": ["assets/figures/concept-steering/steering/concept_02662/0.jpg", "assets/figures/concept-steering/steering/concept_02662/1.jpg", "assets/figures/concept-steering/steering/concept_02662/2.jpg", "assets/figures/concept-steering/steering/concept_02662/3.jpg", "assets/figures/concept-steering/steering/concept_02662/4.jpg"]}, {"name": "Flat Design", "proto": "assets/figures/concept-steering/steering/concept_03479/steered.jpg", "seq": ["assets/figures/concept-steering/steering/concept_03479/0.jpg", "assets/figures/concept-steering/steering/concept_03479/1.jpg", "assets/figures/concept-steering/steering/concept_03479/2.jpg", "assets/figures/concept-steering/steering/concept_03479/3.jpg", "assets/figures/concept-steering/steering/concept_03479/4.jpg"]}, {"name": "Technical Drawing", "proto": "assets/figures/concept-steering/steering/concept_10979/steered.jpg", "seq": ["assets/figures/concept-steering/steering/concept_10979/0.jpg", "assets/figures/concept-steering/steering/concept_10979/1.jpg", "assets/figures/concept-steering/steering/concept_10979/2.jpg", "assets/figures/concept-steering/steering/concept_10979/3.jpg", "assets/figures/concept-steering/steering/concept_10979/4.jpg"]}, {"name": "Curls", "proto": "assets/figures/concept-steering/steering/concept_16679/steered.jpg", "seq": ["assets/figures/concept-steering/steering/concept_16679/0.jpg", "assets/figures/concept-steering/steering/concept_16679/1.jpg", "assets/figures/concept-steering/steering/concept_16679/2.jpg", "assets/figures/concept-steering/steering/concept_16679/3.jpg", "assets/figures/concept-steering/steering/concept_16679/4.jpg"]}, {"name": "Watercolor", "proto": "assets/figures/concept-steering/steering/concept_18858/steered.jpg", "seq": ["assets/figures/concept-steering/steering/concept_18858/0.jpg", "assets/figures/concept-steering/steering/concept_18858/1.jpg", "assets/figures/concept-steering/steering/concept_18858/2.jpg", "assets/figures/concept-steering/steering/concept_18858/3.jpg", "assets/figures/concept-steering/steering/concept_18858/4.jpg"]}], "artists": [{"name": "Camille Pissarro", "ref": "assets/figures/fig_11/camille/camille-pissarro-the-seine-at-marly-1871.jpg", "before": "assets/figures/fig_11/camille/000003_original_image.jpg", "after": "assets/figures/fig_11/camille/000003_image.jpg"}, {"name": "El Greco", "ref": "assets/figures/fig_11/el-greco/el-greco_the-agony-in-the-garden-1.jpg", "before": "assets/figures/fig_11/el-greco/40_original_image.jpg", "after": "assets/figures/fig_11/el-greco/000040_image.jpg"}, {"name": "Egon Schiele", "ref": "assets/figures/fig_11/egon/egon-schiele_autumn-sun-1912.jpg", "before": "assets/figures/fig_11/egon/43_image.jpg", "after": "assets/figures/fig_11/egon/000043_image.jpg"}, {"name": "Ivan Bilibin", "ref": "assets/figures/fig_11/ivan/ivan-bilibin_crimea-koktebel-1939-1.jpg", "before": "assets/figures/fig_11/ivan/48_image.jpg", "after": "assets/figures/fig_11/ivan/000048_image.jpg"}, {"name": "Paul Gauguin", "ref": "assets/figures/fig_11/paul-gauguin/paul-gauguin_suburb-under-snow-1886.jpg", "before": "assets/figures/fig_11/paul-gauguin/50_original_image.jpg", "after": "assets/figures/fig_11/paul-gauguin/000050_image.jpg"}], "depairs": [{"name": "2D Art", "dz": "-4.75", "a": "assets/figures/dalle-shift/f13625_pair4_from.jpg", "b": "assets/figures/dalle-shift/f13625_pair4_to.jpg"}, {"name": "Dramatic Framing", "dz": "+2.75", "a": "assets/figures/dalle-shift/f06278_pair1_from.jpg", "b": "assets/figures/dalle-shift/f06278_pair1_to.jpg"}]};
 const D = {"aurav2": {"date": "2024-07-01", "family": "Other", "x": 0.0462, "y": 0.0536, "ref": {"datacomp": 0.8272, "photojournalism": 0.9061, "unsplash": 0.9233, "wikiart": 0.711}, "top": [{"name": "Redness", "z": 3.51, "fid": 766}, {"name": "Distinct Pattern", "z": 2.11, "fid": 1812}, {"name": "Greenness", "z": 2.06, "fid": 1439}, {"name": "Graphic Style", "z": 1.8, "fid": 379}, {"name": "Clip Art", "z": 1.73, "fid": 19294}, {"name": "Vaporwave Aesthetic", "z": 1.59, "fid": 15526}, {"name": "Stripes", "z": 1.52, "fid": 12896}, {"name": "Touching", "z": 1.52, "fid": 20017}]}, "dall_e_2": {"date": "2022-04-06", "family": "DALL\u00b7E", "x": 0.3607, "y": -0.2445, "ref": {"datacomp": 0.8618, "photojournalism": 0.9283, "unsplash": 0.9224, "wikiart": 0.7246}, "top": [{"name": "Specular highlights", "z": 3.59, "fid": 19520}, {"name": "Specular highlight", "z": 3.48, "fid": 17576}, {"name": "Reflective surface definition", "z": 3.48, "fid": 7300}, {"name": "Gooey", "z": 3.04, "fid": 10604}, {"name": "Strong outlines", "z": 2.97, "fid": 14223}, {"name": "Glow", "z": 2.77, "fid": 2415}, {"name": "Camouflage", "z": 2.74, "fid": 13893}, {"name": "Grid", "z": 2.61, "fid": 1670}]}, "dall_e_3": {"date": "2023-10-01", "family": "DALL\u00b7E", "x": -0.4198, "y": 0.7112, "ref": {"datacomp": 0.7578, "photojournalism": 0.8628, "unsplash": 0.8956, "wikiart": 0.6836}, "top": [{"name": "GigaChad aesthetic", "z": 3.99, "fid": 6278}, {"name": "Ornamentation", "z": 3.66, "fid": 9029}, {"name": "Iridescent Glow", "z": 3.52, "fid": 2534}, {"name": "Texture", "z": 3.49, "fid": 4544}, {"name": "Islamic Culture", "z": 3.45, "fid": 1104}, {"name": "Dense points of light", "z": 3.43, "fid": 12805}, {"name": "Ornate detailing", "z": 3.36, "fid": 7381}, {"name": "Chiaroscuro", "z": 3.1, "fid": 19430}]}, "flux1_dev": {"date": "2024-08-01", "family": "Flux", "x": 0.0308, "y": 0.1038, "ref": {"datacomp": 0.8219, "photojournalism": 0.9098, "unsplash": 0.932, "wikiart": 0.7109}, "top": [{"name": "Color Cast", "z": 3.11, "fid": 267}, {"name": "Facial texture", "z": 3.08, "fid": 7826}, {"name": "Scales and Spikes", "z": 2.9, "fid": 12084}, {"name": "Knobby tires", "z": 2.68, "fid": 3051}, {"name": "Orange color", "z": 1.92, "fid": 1560}, {"name": "Cross-stitch", "z": 1.9, "fid": 1282}, {"name": "Curls", "z": 1.8, "fid": 16679}, {"name": "Linear Perspective", "z": 1.72, "fid": 275}]}, "flux1_pro": {"date": "2024-10-01", "family": "Flux", "x": 0.5357, "y": -0.9954, "ref": {"datacomp": 0.901, "photojournalism": 0.8789, "unsplash": 0.9001, "wikiart": 0.7256}, "top": [{"name": "Illuminated screen", "z": 3.03, "fid": 11224}, {"name": "Focused specular highlights", "z": 3.01, "fid": 6905}, {"name": "Luster", "z": 2.47, "fid": 19755}, {"name": "White on white", "z": 2.13, "fid": 3785}, {"name": "Pink", "z": 1.97, "fid": 2458}, {"name": "Iridescent Glow", "z": 1.9, "fid": 2534}, {"name": "Purple", "z": 1.58, "fid": 10616}, {"name": "Screen glow", "z": 1.52, "fid": 16563}]}, "flux1_schnell": {"date": "2024-08-01", "family": "Flux", "x": 0.154, "y": 0.0859, "ref": {"datacomp": 0.8245, "photojournalism": 0.9166, "unsplash": 0.9245, "wikiart": 0.7074}, "top": [{"name": "Yellowness", "z": 3.3, "fid": 8077}, {"name": "Golden", "z": 2.71, "fid": 3676}, {"name": "Lighting", "z": 2.67, "fid": 11931}, {"name": "Orange color", "z": 2.1, "fid": 1560}, {"name": "Vanishing Point Corridor", "z": 1.93, "fid": 7243}, {"name": "Old Age", "z": 1.87, "fid": 11063}, {"name": "Bullseye pattern", "z": 1.73, "fid": 15911}, {"name": "Flats", "z": 1.64, "fid": 10572}]}, "flux1_ultra": {"date": "2024-11-06", "family": "Flux", "x": 0.1017, "y": 0.1073, "ref": {"datacomp": 0.8219, "photojournalism": 0.9107, "unsplash": 0.9302, "wikiart": 0.7063}, "top": [{"name": "Screen glow", "z": 3.02, "fid": 16563}, {"name": "Purple", "z": 2.6, "fid": 10616}, {"name": "Luster", "z": 2.33, "fid": 13847}, {"name": "Circular Graphic", "z": 2.07, "fid": 17687}, {"name": "Pink", "z": 1.86, "fid": 2458}, {"name": "Reflective surface definition", "z": 1.72, "fid": 7300}, {"name": "Lighting", "z": 1.59, "fid": 11931}, {"name": "Audio", "z": 1.51, "fid": 15661}]}, "gpt_image_1": {"date": "2025-04-01", "family": "GPT-Image", "x": -0.1426, "y": 0.124, "ref": {"datacomp": 0.8249, "photojournalism": 0.9004, "unsplash": 0.9182, "wikiart": 0.7165}, "top": [{"name": "Punch hole", "z": 3.85, "fid": 9985}, {"name": "Soft Orbs", "z": 2.87, "fid": 18503}, {"name": "Strong outlines", "z": 2.34, "fid": 14223}, {"name": "Spots", "z": 2.3, "fid": 11616}, {"name": "Vividness", "z": 2.27, "fid": 13855}, {"name": "Graphic Elements", "z": 2.13, "fid": 14988}, {"name": "Distorted metallic object reflections", "z": 2.1, "fid": 11397}, {"name": "Cushioned", "z": 2.07, "fid": 18140}]}, "hidream_full": {"date": "2025-04-01", "family": "Other", "x": 0.4214, "y": -1.0, "ref": {"datacomp": 0.9208, "photojournalism": 0.8975, "unsplash": 0.8912, "wikiart": 0.7365}, "top": [{"name": "Ornamentation", "z": 3.67, "fid": 1887}, {"name": "Ornate Rug Patterns", "z": 2.99, "fid": 5179}, {"name": "Blonde hair", "z": 2.39, "fid": 7053}, {"name": "2D Art", "z": 2.25, "fid": 13625}, {"name": "Old Age", "z": 2.2, "fid": 11063}, {"name": "Liquid surface beading", "z": 2.09, "fid": 12915}, {"name": "Reflectivity", "z": 1.92, "fid": 19063}, {"name": "Clip Art", "z": 1.82, "fid": 19294}]}, "ideogram_v2": {"date": "2024-08-21", "family": "Ideogram", "x": 0.1048, "y": 0.3447, "ref": {"datacomp": 0.8, "photojournalism": 0.8888, "unsplash": 0.9311, "wikiart": 0.6872}, "top": [{"name": "Compartmentalized Storage", "z": 2.72, "fid": 4151}, {"name": "Reflective transparency", "z": 2.53, "fid": 6462}, {"name": "Red Hair", "z": 1.99, "fid": 8320}, {"name": "Skin folds", "z": 1.91, "fid": 15793}, {"name": "Central Gather", "z": 1.82, "fid": 5885}, {"name": "Ribbing", "z": 1.7, "fid": 7112}, {"name": "**Smooth enamel reflections**", "z": 1.65, "fid": 13476}, {"name": "Specular Highlight", "z": 1.61, "fid": 4442}]}, "ideogram_v3": {"date": "2025-03-26", "family": "Ideogram", "x": 0.1315, "y": 0.6565, "ref": {"datacomp": 0.7566, "photojournalism": 0.8621, "unsplash": 0.9191, "wikiart": 0.6553}, "top": [{"name": "Reddish Hue", "z": 4.48, "fid": 13479}, {"name": "Window Glass", "z": 3.23, "fid": 11619}, {"name": "Specular Highlight", "z": 3.13, "fid": 4442}, {"name": "Ribbing", "z": 2.85, "fid": 7112}, {"name": "Red Hair", "z": 2.58, "fid": 8320}, {"name": "Glassy", "z": 2.35, "fid": 18726}, {"name": "Charm", "z": 2.35, "fid": 12047}, {"name": "Smocking", "z": 2.32, "fid": 812}]}, "imagen_3": {"date": "2024-08-13", "family": "Imagen", "x": -0.0014, "y": 0.3025, "ref": {"datacomp": 0.8052, "photojournalism": 0.8968, "unsplash": 0.9329, "wikiart": 0.6932}, "top": [{"name": "Fluted pie crust", "z": 3.26, "fid": 623}, {"name": "Smocking", "z": 2.68, "fid": 812}, {"name": "Glow", "z": 2.31, "fid": 15650}, {"name": "Wiry fur", "z": 1.75, "fid": 10267}, {"name": "Polychromatic", "z": 1.72, "fid": 14497}, {"name": "Coupled", "z": 1.51, "fid": 12738}, {"name": "Blonde hair", "z": 1.38, "fid": 7053}, {"name": "Purple", "z": 1.28, "fid": 10616}]}, "imagen_4": {"date": "2025-05-20", "family": "Imagen", "x": 0.0425, "y": 0.3539, "ref": {"datacomp": 0.7987, "photojournalism": 0.8902, "unsplash": 0.9299, "wikiart": 0.6836}, "top": [{"name": "Glow", "z": 1.79, "fid": 15650}, {"name": "Distinct reflected light sources", "z": 1.58, "fid": 14842}, {"name": "Chiaroscuro", "z": 1.5, "fid": 11193}, {"name": "Luster", "z": 1.39, "fid": 3744}, {"name": "Graphic Elements", "z": 1.37, "fid": 14988}, {"name": "Soccer Ball Pattern", "z": 1.27, "fid": 264}, {"name": "Charm", "z": 1.23, "fid": 12047}, {"name": "Circular Graphic", "z": 1.23, "fid": 17687}]}, "lumina_v2": {"date": "2025-01-01", "family": "Other", "x": 0.0604, "y": -0.0803, "ref": {"datacomp": 0.8464, "photojournalism": 0.9216, "unsplash": 0.9154, "wikiart": 0.7241}, "top": [{"name": "Luster", "z": 2.82, "fid": 13847}, {"name": "Vertical Elongation", "z": 2.24, "fid": 3753}, {"name": "Traditional Japan", "z": 1.78, "fid": 8949}, {"name": "Rolled", "z": 1.55, "fid": 19968}, {"name": "Modeled Lighting", "z": 1.34, "fid": 12132}, {"name": "Coupled", "z": 1.16, "fid": 12738}, {"name": "Fabric pattern", "z": 1.15, "fid": 12535}, {"name": "Surface Texture", "z": 1.09, "fid": 713}]}, "midjourney_v6": {"date": "2023-12-14", "family": "Midjourney", "x": -0.7234, "y": -0.1768, "ref": {"datacomp": 0.8225, "photojournalism": 0.891, "unsplash": 0.8968, "wikiart": 0.7384}, "top": [{"name": "Geometric Painting", "z": 3.81, "fid": 15275}, {"name": "Collage", "z": 3.55, "fid": 3905}, {"name": "Composition", "z": 3.46, "fid": 16614}, {"name": "Vibrant glow", "z": 3.32, "fid": 9583}, {"name": "Shabby Chic", "z": 2.86, "fid": 17475}, {"name": "Faceted", "z": 2.84, "fid": 2662}, {"name": "Painterliness", "z": 2.81, "fid": 1142}, {"name": "Soft Orbs", "z": 2.65, "fid": 18503}]}, "midjourney_v6_1": {"date": "2024-07-30", "family": "Midjourney", "x": -0.6636, "y": -0.082, "ref": {"datacomp": 0.8145, "photojournalism": 0.8872, "unsplash": 0.9027, "wikiart": 0.7317}, "top": [{"name": "Visual Detail", "z": 3.6, "fid": 7586}, {"name": "Vibrant glow", "z": 3.15, "fid": 9583}, {"name": "Thick brushwork", "z": 3.02, "fid": 18297}, {"name": "Collage", "z": 2.99, "fid": 3905}, {"name": "Chiaroscuro", "z": 2.77, "fid": 5205}, {"name": "Painterliness", "z": 2.72, "fid": 1142}, {"name": "Fluid Organic Forms", "z": 2.72, "fid": 5921}, {"name": "Specular highlights", "z": 2.58, "fid": 7570}]}, "midjourney_v7": {"date": "2025-04-03", "family": "Midjourney", "x": -0.5767, "y": 0.0441, "ref": {"datacomp": 0.8115, "photojournalism": 0.8866, "unsplash": 0.911, "wikiart": 0.7104}, "top": [{"name": "Stitched Fabric", "z": 3.37, "fid": 3489}, {"name": "Shading", "z": 3.1, "fid": 15400}, {"name": "Distinct Pattern", "z": 3.05, "fid": 1812}, {"name": "Focal Glow", "z": 3.03, "fid": 16666}, {"name": "Audio", "z": 2.87, "fid": 15661}, {"name": "Roughness", "z": 2.74, "fid": 9655}, {"name": "Watercolor", "z": 2.67, "fid": 18858}, {"name": "Steampunk", "z": 2.59, "fid": 11551}]}, "nanobanana": {"date": "2025-08-26", "family": "Other", "x": 0.098, "y": 0.5723, "ref": {"datacomp": 0.7727, "photojournalism": 0.8674, "unsplash": 0.9206, "wikiart": 0.6743}, "top": [{"name": "Lustre", "z": 3.27, "fid": 4965}, {"name": "Photorealism", "z": 3.15, "fid": 12104}, {"name": "Britishness", "z": 3.02, "fid": 5882}, {"name": "Fabric", "z": 2.7, "fid": 3180}, {"name": "Knitted texture", "z": 2.65, "fid": 13911}, {"name": "Opulence", "z": 2.3, "fid": 5108}, {"name": "Italian", "z": 2.22, "fid": 6097}, {"name": "Reflectivity", "z": 2.1, "fid": 19063}]}, "omnigen_v1": {"date": "2024-11-01", "family": "Other", "x": 0.2738, "y": 0.1051, "ref": {"datacomp": 0.8249, "photojournalism": 0.9073, "unsplash": 0.9172, "wikiart": 0.7044}, "top": [{"name": "Surface Texture", "z": 3.49, "fid": 713}, {"name": "Shadows", "z": 3.02, "fid": 2844}, {"name": "Technical Drawing", "z": 2.92, "fid": 10979}, {"name": "Luster", "z": 2.5, "fid": 3744}, {"name": "Stratified Forms", "z": 2.3, "fid": 2828}, {"name": "Modeled Lighting", "z": 2.26, "fid": 12132}, {"name": "Graduated scales", "z": 2.22, "fid": 14840}, {"name": "Charm", "z": 1.89, "fid": 12047}]}, "qwen_image": {"date": "2025-08-01", "family": "Other", "x": -0.0299, "y": 0.0217, "ref": {"datacomp": 0.8256, "photojournalism": 0.9046, "unsplash": 0.9135, "wikiart": 0.7082}, "top": [{"name": "Solid Color", "z": 3.09, "fid": 3207}, {"name": "Clothing bulge", "z": 2.64, "fid": 17384}, {"name": "Polished metal reflections", "z": 2.32, "fid": 2838}, {"name": "Dark Hair", "z": 2.16, "fid": 10244}, {"name": "Reflectivity", "z": 2.13, "fid": 20297}, {"name": "Soccer Ball Pattern", "z": 2.08, "fid": 264}, {"name": "Draping", "z": 2.0, "fid": 1606}, {"name": "Liquid surface beading", "z": 1.96, "fid": 12915}]}, "recraft_v3": {"date": "2024-10-30", "family": "Other", "x": 0.3656, "y": 0.5119, "ref": {"datacomp": 0.7917, "photojournalism": 0.8828, "unsplash": 0.9253, "wikiart": 0.673}, "top": [{"name": "Blurred environmental reflections", "z": 3.64, "fid": 16419}, {"name": "Soft Shading", "z": 3.21, "fid": 10310}, {"name": "Soft Glow", "z": 3.11, "fid": 70}, {"name": "Vanishing Point Corridor", "z": 3.05, "fid": 7243}, {"name": "Reflected light focus", "z": 2.82, "fid": 13108}, {"name": "Specular highlights", "z": 2.76, "fid": 14165}, {"name": "Texture", "z": 2.7, "fid": 6469}, {"name": "Pattern", "z": 2.58, "fid": 17750}]}, "sd15": {"date": "2022-10-20", "family": "Stable Diffusion", "x": -0.3185, "y": -0.7812, "ref": {"datacomp": 0.8407, "photojournalism": 0.8955, "unsplash": 0.8929, "wikiart": 0.7413}, "top": [{"name": "Sheen", "z": 4.41, "fid": 242}, {"name": "Transparency", "z": 4.39, "fid": 4936}, {"name": "Texture", "z": 4.35, "fid": 7731}, {"name": "Aerial Perspective", "z": 4.09, "fid": 5851}, {"name": "Crowding", "z": 3.97, "fid": 7084}, {"name": "Comicality", "z": 3.76, "fid": 8019}, {"name": "Stacked levels", "z": 3.65, "fid": 11960}, {"name": "Pinpoint specular highlights", "z": 3.53, "fid": 3456}]}, "sd35_large": {"date": "2024-10-22", "family": "Stable Diffusion", "x": 0.0587, "y": -0.1209, "ref": {"datacomp": 0.8509, "photojournalism": 0.922, "unsplash": 0.9286, "wikiart": 0.7302}, "top": [{"name": "Specularity", "z": 2.76, "fid": 659}, {"name": "Stitched Fabric", "z": 2.44, "fid": 3489}, {"name": "Chinese", "z": 2.37, "fid": 18011}, {"name": "Fabric pattern", "z": 2.09, "fid": 12535}, {"name": "Blueness", "z": 2.0, "fid": 3315}, {"name": "Vertical Elongation", "z": 1.72, "fid": 3753}, {"name": "Greenness", "z": 1.7, "fid": 1439}, {"name": "Dutch", "z": 1.58, "fid": 4428}]}, "sd35_medium": {"date": "2024-10-29", "family": "Stable Diffusion", "x": 0.0662, "y": -0.2038, "ref": {"datacomp": 0.8641, "photojournalism": 0.9268, "unsplash": 0.9256, "wikiart": 0.7288}, "top": [{"name": "Mirror-smooth surface reflections", "z": 2.64, "fid": 11392}, {"name": "Long hair", "z": 1.79, "fid": 2761}, {"name": "Luster", "z": 1.53, "fid": 19755}, {"name": "Soft Glow", "z": 1.51, "fid": 70}, {"name": "Surface Texture", "z": 1.49, "fid": 713}, {"name": "Reflected environmental patterns", "z": 1.47, "fid": 8516}, {"name": "Mesoamerican ornate patterns", "z": 1.47, "fid": 3054}, {"name": "Grid", "z": 1.46, "fid": 1670}]}, "sd3_medium": {"date": "2024-06-12", "family": "Stable Diffusion", "x": 0.1462, "y": -0.1976, "ref": {"datacomp": 0.8604, "photojournalism": 0.9176, "unsplash": 0.9203, "wikiart": 0.7319}, "top": [{"name": "Shading", "z": 3.76, "fid": 6000}, {"name": "Illustration", "z": 2.82, "fid": 11479}, {"name": "Soft Glow", "z": 2.45, "fid": 70}, {"name": "Reflected environmental patterns", "z": 2.23, "fid": 8516}, {"name": "Cross-stitch", "z": 2.06, "fid": 1282}, {"name": "Purple", "z": 1.92, "fid": 10616}, {"name": "Draping", "z": 1.88, "fid": 1606}, {"name": "Greenness", "z": 1.84, "fid": 1439}]}, "sdxl_base": {"date": "2023-07-26", "family": "Stable Diffusion", "x": -0.1225, "y": -0.2162, "ref": {"datacomp": 0.8432, "photojournalism": 0.9086, "unsplash": 0.9202, "wikiart": 0.7363}, "top": [{"name": "Color Cast", "z": 2.05, "fid": 267}, {"name": "Vaporwave Aesthetic", "z": 1.98, "fid": 15526}, {"name": "Elongated specular highlights", "z": 1.89, "fid": 2431}, {"name": "Psychedelic Reflections", "z": 1.85, "fid": 4193}, {"name": "Patina", "z": 1.81, "fid": 19953}, {"name": "Pattern density", "z": 1.75, "fid": 11903}, {"name": "Distorted metallic object reflections", "z": 1.67, "fid": 11397}, {"name": "Luster", "z": 1.58, "fid": 19755}]}};
 const CONV = {"cohorts": [{"year": "2022", "n": 2, "mean": 0.0445, "pairs": [{"d": 0.0445, "a": "dall_e_2", "b": "sd15"}]}, {"year": "2023", "n": 3, "mean": 0.045, "pairs": [{"d": 0.0319, "a": "midjourney_v6", "b": "sdxl_base"}, {"d": 0.0446, "a": "dall_e_3", "b": "sdxl_base"}, {"d": 0.0585, "a": "dall_e_3", "b": "midjourney_v6"}]}, {"year": "2024", "n": 13, "mean": 0.0291, "pairs": [{"d": 0.0065, "a": "sd35_large", "b": "sd35_medium"}, {"d": 0.0072, "a": "flux1_dev", "b": "flux1_schnell"}, {"d": 0.0078, "a": "sd35_medium", "b": "sd3_medium"}, {"d": 0.0094, "a": "ideogram_v2", "b": "imagen_3"}, {"d": 0.0101, "a": "aurav2", "b": "flux1_ultra"}, {"d": 0.011, "a": "sd35_large", "b": "sd3_medium"}, {"d": 0.0111, "a": "aurav2", "b": "sd35_large"}, {"d": 0.0111, "a": "flux1_schnell", "b": "flux1_ultra"}, {"d": 0.0114, "a": "aurav2", "b": "flux1_dev"}, {"d": 0.0114, "a": "aurav2", "b": "omnigen_v1"}, {"d": 0.0116, "a": "flux1_ultra", "b": "imagen_3"}, {"d": 0.0117, "a": "flux1_dev", "b": "flux1_ultra"}, {"d": 0.012, "a": "flux1_dev", "b": "sd35_large"}, {"d": 0.0122, "a": "aurav2", "b": "flux1_schnell"}, {"d": 0.0125, "a": "flux1_dev", "b": "omnigen_v1"}, {"d": 0.0126, "a": "flux1_ultra", "b": "sd35_large"}, {"d": 0.0129, "a": "flux1_schnell", "b": "sd35_large"}, {"d": 0.0131, "a": "ideogram_v2", "b": "recraft_v3"}, {"d": 0.0132, "a": "flux1_dev", "b": "imagen_3"}, {"d": 0.0134, "a": "aurav2", "b": "imagen_3"}, {"d": 0.0135, "a": "flux1_ultra", "b": "sd35_medium"}, {"d": 0.0136, "a": "flux1_schnell", "b": "sd35_medium"}, {"d": 0.0136, "a": "flux1_ultra", "b": "ideogram_v2"}, {"d": 0.0137, "a": "flux1_schnell", "b": "omnigen_v1"}, {"d": 0.0139, "a": "aurav2", "b": "sd35_medium"}, {"d": 0.0142, "a": "flux1_dev", "b": "sd35_medium"}, {"d": 0.0149, "a": "aurav2", "b": "ideogram_v2"}, {"d": 0.0149, "a": "flux1_schnell", "b": "imagen_3"}, {"d": 0.0152, "a": "omnigen_v1", "b": "sd35_large"}, {"d": 0.0153, "a": "flux1_ultra", "b": "sd3_medium"}, {"d": 0.0155, "a": "flux1_ultra", "b": "omnigen_v1"}, {"d": 0.0168, "a": "aurav2", "b": "sd3_medium"}, {"d": 0.0172, "a": "flux1_dev", "b": "ideogram_v2"}, {"d": 0.0175, "a": "imagen_3", "b": "recraft_v3"}, {"d": 0.0191, "a": "flux1_dev", "b": "sd3_medium"}, {"d": 0.0196, "a": "flux1_schnell", "b": "sd3_medium"}, {"d": 0.0197, "a": "flux1_schnell", "b": "ideogram_v2"}, {"d": 0.0199, "a": "imagen_3", "b": "omnigen_v1"}, {"d": 0.0201, "a": "omnigen_v1", "b": "sd35_medium"}, {"d": 0.0206, "a": "imagen_3", "b": "sd35_large"}, {"d": 0.0218, "a": "ideogram_v2", "b": "sd35_large"}, {"d": 0.0236, "a": "omnigen_v1", "b": "sd3_medium"}, {"d": 0.0243, "a": "imagen_3", "b": "sd35_medium"}, {"d": 0.0244, "a": "imagen_3", "b": "sd3_medium"}, {"d": 0.0246, "a": "flux1_ultra", "b": "recraft_v3"}, {"d": 0.0246, "a": "ideogram_v2", "b": "omnigen_v1"}, {"d": 0.0255, "a": "flux1_schnell", "b": "recraft_v3"}, {"d": 0.0268, "a": "ideogram_v2", "b": "sd3_medium"}, {"d": 0.0279, "a": "flux1_dev", "b": "recraft_v3"}, {"d": 0.0279, "a": "ideogram_v2", "b": "sd35_medium"}, {"d": 0.0328, "a": "aurav2", "b": "recraft_v3"}, {"d": 0.0337, "a": "recraft_v3", "b": "sd3_medium"}, {"d": 0.0346, "a": "recraft_v3", "b": "sd35_large"}, {"d": 0.0359, "a": "midjourney_v6_1", "b": "sd35_large"}, {"d": 0.0382, "a": "flux1_dev", "b": "midjourney_v6_1"}, {"d": 0.0385, "a": "recraft_v3", "b": "sd35_medium"}, {"d": 0.0395, "a": "omnigen_v1", "b": "recraft_v3"}, {"d": 0.0399, "a": "midjourney_v6_1", "b": "sd35_medium"}, {"d": 0.0401, "a": "flux1_schnell", "b": "midjourney_v6_1"}, {"d": 0.0404, "a": "imagen_3", "b": "midjourney_v6_1"}, {"d": 0.0405, "a": "aurav2", "b": "midjourney_v6_1"}, {"d": 0.0419, "a": "flux1_ultra", "b": "midjourney_v6_1"}, {"d": 0.0454, "a": "flux1_pro", "b": "sd35_medium"}, {"d": 0.0459, "a": "midjourney_v6_1", "b": "sd3_medium"}, {"d": 0.0466, "a": "ideogram_v2", "b": "midjourney_v6_1"}, {"d": 0.0497, "a": "midjourney_v6_1", "b": "omnigen_v1"}, {"d": 0.0512, "a": "flux1_pro", "b": "sd35_large"}, {"d": 0.0539, "a": "flux1_pro", "b": "sd3_medium"}, {"d": 0.0623, "a": "flux1_dev", "b": "flux1_pro"}, {"d": 0.0633, "a": "flux1_pro", "b": "flux1_ultra"}, {"d": 0.0636, "a": "aurav2", "b": "flux1_pro"}, {"d": 0.0644, "a": "midjourney_v6_1", "b": "recraft_v3"}, {"d": 0.0718, "a": "flux1_pro", "b": "omnigen_v1"}, {"d": 0.0733, "a": "flux1_pro", "b": "ideogram_v2"}, {"d": 0.0738, "a": "flux1_pro", "b": "flux1_schnell"}, {"d": 0.0751, "a": "flux1_pro", "b": "imagen_3"}, {"d": 0.0793, "a": "flux1_pro", "b": "midjourney_v6_1"}, {"d": 0.0916, "a": "flux1_pro", "b": "recraft_v3"}]}, {"year": "2025", "n": 8, "mean": 0.0387, "pairs": [{"d": 0.0084, "a": "imagen_4", "b": "nanobanana"}, {"d": 0.0091, "a": "ideogram_v3", "b": "imagen_4"}, {"d": 0.0097, "a": "gpt_image_1", "b": "qwen_image"}, {"d": 0.0098, "a": "lumina_v2", "b": "qwen_image"}, {"d": 0.0116, "a": "ideogram_v3", "b": "nanobanana"}, {"d": 0.0171, "a": "gpt_image_1", "b": "imagen_4"}, {"d": 0.0173, "a": "gpt_image_1", "b": "lumina_v2"}, {"d": 0.0196, "a": "imagen_4", "b": "qwen_image"}, {"d": 0.0223, "a": "imagen_4", "b": "lumina_v2"}, {"d": 0.0267, "a": "gpt_image_1", "b": "nanobanana"}, {"d": 0.0307, "a": "gpt_image_1", "b": "midjourney_v7"}, {"d": 0.0318, "a": "nanobanana", "b": "qwen_image"}, {"d": 0.0321, "a": "ideogram_v3", "b": "qwen_image"}, {"d": 0.0335, "a": "gpt_image_1", "b": "ideogram_v3"}, {"d": 0.0361, "a": "imagen_4", "b": "midjourney_v7"}, {"d": 0.037, "a": "lumina_v2", "b": "midjourney_v7"}, {"d": 0.0375, "a": "lumina_v2", "b": "nanobanana"}, {"d": 0.0399, "a": "midjourney_v7", "b": "qwen_image"}, {"d": 0.0401, "a": "ideogram_v3", "b": "lumina_v2"}, {"d": 0.0491, "a": "hidream_full", "b": "lumina_v2"}, {"d": 0.051, "a": "midjourney_v7", "b": "nanobanana"}, {"d": 0.0538, "a": "ideogram_v3", "b": "midjourney_v7"}, {"d": 0.0579, "a": "hidream_full", "b": "qwen_image"}, {"d": 0.0594, "a": "gpt_image_1", "b": "hidream_full"}, {"d": 0.0744, "a": "hidream_full", "b": "imagen_4"}, {"d": 0.0795, "a": "hidream_full", "b": "midjourney_v7"}, {"d": 0.0895, "a": "hidream_full", "b": "nanobanana"}, {"d": 0.0995, "a": "hidream_full", "b": "ideogram_v3"}]}], "pairs": [{"a": "DALL\u00b7E", "b": "Ideogram", "e": 0.0399, "l": 0.0384, "conv": true, "ep": "dall_e_2|ideogram_v2", "lp": "dall_e_3|ideogram_v3"}, {"a": "DALL\u00b7E", "b": "Imagen", "e": 0.034, "l": 0.0294, "conv": true, "ep": "dall_e_2|imagen_3", "lp": "dall_e_3|imagen_4"}, {"a": "DALL\u00b7E", "b": "Midjourney", "e": 0.0538, "l": 0.0425, "conv": true, "ep": "dall_e_2|midjourney_v6", "lp": "dall_e_3|midjourney_v7"}, {"a": "DALL\u00b7E", "b": "Stable Diffusion", "e": 0.0445, "l": 0.0493, "conv": false, "ep": "dall_e_2|sd15", "lp": "dall_e_3|sd35_large"}, {"a": "Ideogram", "b": "Imagen", "e": 0.0094, "l": 0.0091, "conv": true, "ep": "ideogram_v2|imagen_3", "lp": "ideogram_v3|imagen_4"}, {"a": "Ideogram", "b": "Midjourney", "e": 0.052, "l": 0.0538, "conv": false, "ep": "ideogram_v2|midjourney_v6", "lp": "ideogram_v3|midjourney_v7"}, {"a": "Ideogram", "b": "Stable Diffusion", "e": 0.0638, "l": 0.0386, "conv": true, "ep": "ideogram_v2|sd15", "lp": "ideogram_v3|sd35_large"}, {"a": "Imagen", "b": "Midjourney", "e": 0.0466, "l": 0.0361, "conv": true, "ep": "imagen_3|midjourney_v6", "lp": "imagen_4|midjourney_v7"}, {"a": "Imagen", "b": "Stable Diffusion", "e": 0.0624, "l": 0.0232, "conv": true, "ep": "imagen_3|sd15", "lp": "imagen_4|sd35_large"}, {"a": "Midjourney", "b": "Stable Diffusion", "e": 0.0593, "l": 0.0343, "conv": true, "ep": "midjourney_v6|sd15", "lp": "midjourney_v7|sd35_large"}], "meanEarly": 0.0466, "meanLate": 0.0355, "dalle": {"lost": [{"name": "2D Art", "d": -4.75}, {"name": "Reflective Surface", "d": -2.84}, {"name": "Luster", "d": -1.16}], "gained": [{"name": "Dramatic Framing", "d": 2.75}, {"name": "Biophilic", "d": 2.38}, {"name": "Chiaroscuro", "d": 1.77}, {"name": "Lustre", "d": 1.31}, {"name": "Organic Convolution", "d": 1.22}]}};
-const ART = {"pts": [{"m": "dall_e_2", "t": 2022.26, "date": "2022-04-06", "fam": "DALL\u00b7E", "u": 0.9224, "w": 0.7246}, {"m": "sd15", "t": 2022.799, "date": "2022-10-20", "fam": "Stable Diffusion", "u": 0.8929, "w": 0.7413}, {"m": "sdxl_base", "t": 2023.564, "date": "2023-07-26", "fam": "Stable Diffusion", "u": 0.9202, "w": 0.7363}, {"m": "dall_e_3", "t": 2023.747, "date": "2023-10-01", "fam": "DALL\u00b7E", "u": 0.8956, "w": 0.6836}, {"m": "midjourney_v6", "t": 2023.95, "date": "2023-12-14", "fam": "Midjourney", "u": 0.8968, "w": 0.7384}, {"m": "sd3_medium", "t": 2024.446, "date": "2024-06-12", "fam": "Stable Diffusion", "u": 0.9203, "w": 0.7319}, {"m": "aurav2", "t": 2024.498, "date": "2024-07-01", "fam": "Other", "u": 0.9233, "w": 0.711}, {"m": "midjourney_v6_1", "t": 2024.578, "date": "2024-07-30", "fam": "Midjourney", "u": 0.9027, "w": 0.7317}, {"m": "flux1_dev", "t": 2024.583, "date": "2024-08-01", "fam": "Flux", "u": 0.932, "w": 0.7109}, {"m": "flux1_schnell", "t": 2024.583, "date": "2024-08-01", "fam": "Flux", "u": 0.9245, "w": 0.7074}, {"m": "imagen_3", "t": 2024.616, "date": "2024-08-13", "fam": "Imagen", "u": 0.9329, "w": 0.6932}, {"m": "ideogram_v2", "t": 2024.638, "date": "2024-08-21", "fam": "Ideogram", "u": 0.9311, "w": 0.6872}, {"m": "flux1_pro", "t": 2024.75, "date": "2024-10-01", "fam": "Flux", "u": 0.9001, "w": 0.7256}, {"m": "sd35_large", "t": 2024.808, "date": "2024-10-22", "fam": "Stable Diffusion", "u": 0.9286, "w": 0.7302}, {"m": "sd35_medium", "t": 2024.827, "date": "2024-10-29", "fam": "Stable Diffusion", "u": 0.9256, "w": 0.7288}, {"m": "recraft_v3", "t": 2024.83, "date": "2024-10-30", "fam": "Other", "u": 0.9253, "w": 0.673}, {"m": "omnigen_v1", "t": 2024.835, "date": "2024-11-01", "fam": "Other", "u": 0.9172, "w": 0.7044}, {"m": "flux1_ultra", "t": 2024.849, "date": "2024-11-06", "fam": "Flux", "u": 0.9302, "w": 0.7063}, {"m": "lumina_v2", "t": 2025.0, "date": "2025-01-01", "fam": "Other", "u": 0.9154, "w": 0.7241}, {"m": "ideogram_v3", "t": 2025.23, "date": "2025-03-26", "fam": "Ideogram", "u": 0.9191, "w": 0.6553}, {"m": "gpt_image_1", "t": 2025.246, "date": "2025-04-01", "fam": "GPT-Image", "u": 0.9182, "w": 0.7165}, {"m": "hidream_full", "t": 2025.246, "date": "2025-04-01", "fam": "Other", "u": 0.8912, "w": 0.7365}, {"m": "midjourney_v7", "t": 2025.252, "date": "2025-04-03", "fam": "Midjourney", "u": 0.911, "w": 0.7104}, {"m": "imagen_4", "t": 2025.381, "date": "2025-05-20", "fam": "Imagen", "u": 0.9299, "w": 0.6836}, {"m": "qwen_image", "t": 2025.58, "date": "2025-08-01", "fam": "Other", "u": 0.9135, "w": 0.7082}, {"m": "nanobanana", "t": 2025.649, "date": "2025-08-26", "fam": "Other", "u": 0.9206, "w": 0.6743}], "fits": {"u": {"slope": 0.0036, "r": 0.223, "y0": 0.9085, "y1": 0.9207, "x0": 2022.26, "x1": 2025.649}, "w": {"slope": -0.0118, "r": -0.404, "y0": 0.7382, "y1": 0.6983, "x0": 2022.26, "x1": 2025.649}}, "lines": {"DALL\u00b7E": [[2022.26, 0.9224, 0.7246], [2023.747, 0.8956, 0.6836]], "Stable Diffusion": [[2022.799, 0.8929, 0.7413], [2023.564, 0.9202, 0.7363], [2024.446, 0.9203, 0.7319], [2024.808, 0.9286, 0.7302], [2024.827, 0.9256, 0.7288]], "Midjourney": [[2023.95, 0.8968, 0.7384], [2024.578, 0.9027, 0.7317], [2025.252, 0.911, 0.7104]], "Flux": [[2024.583, 0.932, 0.7109], [2024.583, 0.9245, 0.7074], [2024.75, 0.9001, 0.7256], [2024.849, 0.9302, 0.7063]], "Imagen": [[2024.616, 0.9329, 0.6932], [2025.381, 0.9299, 0.6836]], "Ideogram": [[2024.638, 0.9311, 0.6872], [2025.23, 0.9191, 0.6553]]}, "cohort": {"2022": 0.733, "2023": 0.719, "2024": 0.711, "2025": 0.701}};
+const ART = {"pts": [{"m": "dall_e_2", "t": 2022.26, "date": "2022-04-06", "fam": "DALL·E", "u": 0.9224, "w": 0.7246}, {"m": "sd15", "t": 2022.799, "date": "2022-10-20", "fam": "Stable Diffusion", "u": 0.8929, "w": 0.7413}, {"m": "sdxl_base", "t": 2023.564, "date": "2023-07-26", "fam": "Stable Diffusion", "u": 0.9202, "w": 0.7363}, {"m": "dall_e_3", "t": 2023.747, "date": "2023-10-01", "fam": "DALL·E", "u": 0.8956, "w": 0.6836}, {"m": "midjourney_v6", "t": 2023.95, "date": "2023-12-14", "fam": "Midjourney", "u": 0.8968, "w": 0.7384}, {"m": "sd3_medium", "t": 2024.446, "date": "2024-06-12", "fam": "Stable Diffusion", "u": 0.9203, "w": 0.7319}, {"m": "aurav2", "t": 2024.498, "date": "2024-07-01", "fam": "Other", "u": 0.9233, "w": 0.711}, {"m": "midjourney_v6_1", "t": 2024.578, "date": "2024-07-30", "fam": "Midjourney", "u": 0.9027, "w": 0.7317}, {"m": "flux1_dev", "t": 2024.583, "date": "2024-08-01", "fam": "Flux", "u": 0.932, "w": 0.7109}, {"m": "flux1_schnell", "t": 2024.583, "date": "2024-08-01", "fam": "Flux", "u": 0.9245, "w": 0.7074}, {"m": "imagen_3", "t": 2024.616, "date": "2024-08-13", "fam": "Imagen", "u": 0.9329, "w": 0.6932}, {"m": "ideogram_v2", "t": 2024.638, "date": "2024-08-21", "fam": "Ideogram", "u": 0.9311, "w": 0.6872}, {"m": "flux1_pro", "t": 2024.75, "date": "2024-10-01", "fam": "Flux", "u": 0.9001, "w": 0.7256}, {"m": "sd35_large", "t": 2024.808, "date": "2024-10-22", "fam": "Stable Diffusion", "u": 0.9286, "w": 0.7302}, {"m": "sd35_medium", "t": 2024.827, "date": "2024-10-29", "fam": "Stable Diffusion", "u": 0.9256, "w": 0.7288}, {"m": "recraft_v3", "t": 2024.83, "date": "2024-10-30", "fam": "Other", "u": 0.9253, "w": 0.673}, {"m": "omnigen_v1", "t": 2024.835, "date": "2024-11-01", "fam": "Other", "u": 0.9172, "w": 0.7044}, {"m": "flux1_ultra", "t": 2024.849, "date": "2024-11-06", "fam": "Flux", "u": 0.9302, "w": 0.7063}, {"m": "lumina_v2", "t": 2025.0, "date": "2025-01-01", "fam": "Other", "u": 0.9154, "w": 0.7241}, {"m": "ideogram_v3", "t": 2025.23, "date": "2025-03-26", "fam": "Ideogram", "u": 0.9191, "w": 0.6553}, {"m": "gpt_image_1", "t": 2025.246, "date": "2025-04-01", "fam": "GPT-Image", "u": 0.9182, "w": 0.7165}, {"m": "hidream_full", "t": 2025.246, "date": "2025-04-01", "fam": "Other", "u": 0.8912, "w": 0.7365}, {"m": "midjourney_v7", "t": 2025.252, "date": "2025-04-03", "fam": "Midjourney", "u": 0.911, "w": 0.7104}, {"m": "imagen_4", "t": 2025.381, "date": "2025-05-20", "fam": "Imagen", "u": 0.9299, "w": 0.6836}, {"m": "qwen_image", "t": 2025.58, "date": "2025-08-01", "fam": "Other", "u": 0.9135, "w": 0.7082}, {"m": "nanobanana", "t": 2025.649, "date": "2025-08-26", "fam": "Other", "u": 0.9206, "w": 0.6743}]};
 
 const NAME = {
   dall_e_2:'DALL·E 2', dall_e_3:'DALL·E 3', midjourney_v6:'Midjourney v6',
@@ -815,204 +928,305 @@ profChips.innerHTML = PORDER.map(k=>`<button class="lv-chip" data-k="${k}" aria-
 profChips.addEventListener('click',e=>{ const b=e.target.closest('.lv-chip'); if(b) renderProf(b.dataset.k); });
 renderProf('midjourney_v6');
 
-/* ==================== ART DRAIN ==================== */
+/* ==================== FINDINGS: shared chart helpers ==================== */
+/* The findings charts are drawn at the width they are shown at, so their text stays
+   the same size on a phone as on a desktop; they are redrawn when that width changes. */
+const FONT = `font-family="'Helvetica Neue',Helvetica,Arial,sans-serif"`;
+const INK = '#353535', INK2 = '#5f666c', HAIR = '#e3e6e8', SURF = '#f6f6f6';
+function fitChart(id, draw){
+  const el = document.getElementById(id); if(!el) return;
+  let w = 0;
+  const go = () => { const nw = Math.round(el.clientWidth); if(nw && nw !== w){ w = nw; el.innerHTML = draw(w); } };
+  new ResizeObserver(go).observe(el); go();
+}
+const measure = (() => { const c = document.createElement('canvas').getContext('2d');
+  return (t, px, wt) => { c.font = `${wt||400} ${px}px 'Helvetica Neue',Helvetica,Arial,sans-serif`; return c.measureText(t).width; }; })();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const f1 = v => v.toFixed(1);
+
+/* One tooltip for every findings chart: marks carry their text in data-tip. */
+const lvTip = document.createElement('div');
+lvTip.className = 'lv-tip'; lvTip.setAttribute('role', 'tooltip');
+document.body.appendChild(lvTip);
+let tipOwner = null;
+function hideTip(){ lvTip.style.opacity = 0; tipOwner = null; }
+function showTip(e, t){
+  lvTip.innerHTML = t.dataset.tip; lvTip.style.opacity = 1; tipOwner = t;
+  const r = lvTip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY - r.height - 12;
+  if(x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if(y < 8) y = e.clientY + 18;
+  lvTip.style.transform = `translate(${Math.max(8, x)}px,${y}px)`;
+}
+function withTips(id){
+  const el = document.getElementById(id); if(!el) return;
+  const on = e => { const t = e.target.closest('[data-tip]'); t ? showTip(e, t) : hideTip(); };
+  el.addEventListener('pointermove', on);
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse') hideTip(); });
+}
+document.addEventListener('pointerdown', e => { if(tipOwner && !e.target.closest('.lv-fit')) hideTip(); });
+addEventListener('scroll', () => { if(tipOwner) hideTip(); }, {passive:true});
+
+/* ==================== FINDING 1: versions vs. inference-time changes ==================== */
 (function(){
-  const W=1020,H=350,L=72,R=72,T=26,B=42;
-  const x0=2022.05, x1=2025.95;
-  const X=t=>L+(t-x0)/(x1-x0)*(W-L-R);
-  const CU='#3F6B8C', CA='#8C6B2C';
-  const uy0=0.885, uy1=0.940, ay0=0.645, ay1=0.755;
-  const YU=v=>H-B-(v-uy0)/(uy1-uy0)*(H-B-T);
-  const YA=v=>H-B-(v-ay0)/(ay1-ay0)*(H-B-T);
-  const SHAPE={'DALL·E':'diamond','Midjourney':'triup','Stable Diffusion':'square','Flux':'tridown',
-               'Imagen':'pent','Ideogram':'hex','GPT-Image':'plus','Other':'circle'};
-  function mark(sh,x,y,r,c,title){
-    const t=title?`<title>${title}</title>`:'';
-    if(sh==='circle')  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}">${t}</circle>`;
-    if(sh==='square')  return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${c}">${t}</rect>`;
-    if(sh==='diamond') return `<polygon points="${x},${y-r*1.25} ${x+r*1.25},${y} ${x},${y+r*1.25} ${x-r*1.25},${y}" fill="${c}">${t}</polygon>`;
-    if(sh==='triup')   return `<polygon points="${x},${y-r*1.25} ${x+r*1.15},${y+r} ${x-r*1.15},${y+r}" fill="${c}">${t}</polygon>`;
-    if(sh==='tridown') return `<polygon points="${x},${y+r*1.25} ${x+r*1.15},${y-r} ${x-r*1.15},${y-r}" fill="${c}">${t}</polygon>`;
-    if(sh==='pent'){ const q=[...Array(5)].map((_,k)=>{const a=-Math.PI/2+k*2*Math.PI/5;
-        return (x+Math.cos(a)*r*1.2).toFixed(1)+','+(y+Math.sin(a)*r*1.2).toFixed(1);}).join(' ');
-      return `<polygon points="${q}" fill="${c}">${t}</polygon>`; }
-    if(sh==='hex'){ const q=[...Array(6)].map((_,k)=>{const a=k*Math.PI/3;
-        return (x+Math.cos(a)*r*1.15).toFixed(1)+','+(y+Math.sin(a)*r*1.15).toFixed(1);}).join(' ');
-      return `<polygon points="${q}" fill="${c}">${t}</polygon>`; }
-    return `<path d="M ${x-r*1.2} ${y} H ${x+r*1.2} M ${x} ${y-r*1.2} V ${y+r*1.2}"
-      stroke="${c}" stroke-width="${r*0.8}" fill="none">${t}</path>`;
-  }
-  const lticks=[0.89,0.90,0.91,0.92,0.93,0.94].map(v=>`
-    <line x1="${L-5}" y1="${YU(v).toFixed(1)}" x2="${L}" y2="${YU(v).toFixed(1)}" stroke="#353535" stroke-width="1.2"/>
-    <text x="${L-10}" y="${(YU(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#353535"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${v.toFixed(2)}</text>`).join('');
-  const rticks=[0.65,0.67,0.69,0.71,0.73,0.75].map(v=>`
-    <line x1="${W-R}" y1="${YA(v).toFixed(1)}" x2="${W-R+5}" y2="${YA(v).toFixed(1)}" stroke="#353535" stroke-width="1.2"/>
-    <text x="${W-R+10}" y="${(YA(v)+4).toFixed(1)}" text-anchor="start" font-size="11" fill="#353535"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${v.toFixed(2)}</text>`).join('');
-  const spine=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#353535" stroke-width="1.2"/>
-    <line x1="${W-R}" y1="${T}" x2="${W-R}" y2="${H-B}" stroke="#353535" stroke-width="1.2"/>`;
-  const years=[2022,2023,2024,2025].map(y=>`
-    <text x="${X(y+0.5).toFixed(1)}" y="${H-B+20}" text-anchor="middle" font-size="12" fill="#5f666c"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${y}</text>
-    <line x1="${X(y).toFixed(1)}" y1="${T}" x2="${X(y).toFixed(1)}" y2="${H-B}" stroke="#f0f2f3" stroke-width="1"/>`).join('');
-  const famLines=Object.entries(ART.lines).map(([f,rows])=>{
-    const c=FAMCOL[f]||FAMCOL.Other;
-    return `<polyline class="fu" fill="none" stroke="${c}" stroke-width="1.1" opacity=".14"
-        points="${rows.map(r=>X(r[0]).toFixed(1)+','+YU(r[1]).toFixed(1)).join(' ')}"/>
-      <polyline class="fa" fill="none" stroke="${c}" stroke-width="1.1" opacity=".14"
-        points="${rows.map(r=>X(r[0]).toFixed(1)+','+YA(r[2]).toFixed(1)).join(' ')}"/>`;
-  }).join('');
-  const dotsU=ART.pts.map(p=>mark('triup', +X(p.t).toFixed(1), +YU(p.u).toFixed(1), 4.6,
-      FAMCOL[p.fam]||FAMCOL.Other, `${nm(p.m)} — ${p.date} — photography ${p.u.toFixed(3)}`)).join('');
-  const dotsA=ART.pts.map(p=>mark('circle', +X(p.t).toFixed(1), +YA(p.w).toFixed(1), 4.6,
-      FAMCOL[p.fam]||FAMCOL.Other, `${nm(p.m)} — ${p.date} — painterly art ${p.w.toFixed(3)}`)).join('');
-  const fitU=`<line x1="${X(ART.fits.u.x0).toFixed(1)}" y1="${YU(ART.fits.u.y0).toFixed(1)}"
-      x2="${X(ART.fits.u.x1).toFixed(1)}" y2="${YU(ART.fits.u.y1).toFixed(1)}"`;
-  const fitA=`<line x1="${X(ART.fits.w.x0).toFixed(1)}" y1="${YA(ART.fits.w.y0).toFixed(1)}"
-      x2="${X(ART.fits.w.x1).toFixed(1)}" y2="${YA(ART.fits.w.y1).toFixed(1)}"`;
-  const lab=`
-    ${mark('circle', X(2022.15)+2, YA(0.742)-16.5, 4.6, CA, '')}
-    <text x="${(X(2022.15)+13).toFixed(1)}" y="${(YA(0.742)-12).toFixed(1)}" font-size="13" font-weight="600"
-      fill="${CA}" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">similarity to painterly art</text>
-    ${mark('triup', X(2022.15)+2, YU(0.9055)+17.5, 4.6, CU, '')}
-    <text x="${(X(2022.15)+13).toFixed(1)}" y="${(YU(0.9055)+22).toFixed(1)}" font-size="13" font-weight="600"
-      fill="${CU}" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">similarity to photography</text>
-    <text transform="translate(20 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="12"
-      fill="#353535" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">cosine similarity to photography</text>
-    <text transform="translate(${W-16} ${(T+H-B)/2}) rotate(90)" text-anchor="middle" font-size="12"
-      fill="#353535" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">cosine similarity to painterly art</text>`;
-  document.getElementById('artChart').innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dual-axis chart: similarity to photography stays flat while similarity to art falls.">
-      ${years}${spine}${lticks}${rticks}${famLines}
-      <g id="dotsU" opacity=".30" style="transition:opacity .2s">${dotsU}</g>
-      <g id="dotsA" opacity=".30" style="transition:opacity .2s">${dotsA}</g>
-      ${fitU} stroke="${CU}" stroke-width="4" stroke-linecap="round"/>
-      ${fitA} stroke="${CA}" stroke-width="4" stroke-linecap="round"/>
-      ${fitU} id="hitU" stroke="transparent" stroke-width="20" style="cursor:pointer"/>
-      ${fitA} id="hitA" stroke="transparent" stroke-width="20" style="cursor:pointer"/>
-      ${lab}</svg>`;
-  [['hitU','dotsU'],['hitA','dotsA']].forEach(([h,g])=>{
-    const hl=document.getElementById(h), gd=document.getElementById(g);
-    hl.addEventListener('mouseenter',()=>gd.setAttribute('opacity','.92'));
-    hl.addEventListener('mouseleave',()=>gd.setAttribute('opacity','.30'));
+  const GRAY = '#a7adb3', PURPLE = '#6A4FC8', GREEN = '#2E8B57';
+  const G = [
+    {h:'Version upgrade', c:GRAY, rows:[
+      ['Imagen','3 → 4',0.0045,'0.005'], ['Flux','1.0 → 1.1',0.0117,'0.012'],
+      ['Ideogram','2 → 3',0.0128,'0.013'], ['Midjourney','6 → 7',0.0154,'0.015'],
+      ['SD','1.5 → 3.5',0.0297,'0.030'], ['DALL·E','2 → 3',0.0722,'0.072']]},
+    {h:'Sampler preset only', c:PURPLE, rows:[['Flux 1.1','pro → ultra',0.0612,'0.061']]},
+    {h:'Distillation (vs. roster average)', c:GREEN, rows:[
+      ['SD 1.5','',0.0346,'0.035',GRAY], ['SD 1.5 LCM','',0.143,'0.143']]}
+  ];
+  const tipText = (g, r) => g.h.startsWith('Version')
+    ? `<b>${r[0]} ${r[1]}</b><br>${r[2].toFixed(4)} between the two releases`
+    : g.h.startsWith('Sampler') ? `<b>Flux 1.1 pro vs. ultra</b><br>${r[2].toFixed(4)}, same training run`
+    : `<b>${r[0]}</b><br>${r[2].toFixed(4)} from the average profile`;
+  const rows = G.flatMap(g => g.rows);
+  const FS = 13, ROW = 25, HEAD = 26, GAP = 12, VMAX = 0.16;
+  fitChart('f1Chart', w => {
+    const two = w >= 480;
+    const nameW = Math.max(...rows.map(r => measure(r[0], FS)));
+    const trW = Math.max(...rows.map(r => measure(r[1], FS)));
+    const labW = two ? nameW + 12 + trW
+                     : Math.max(...rows.map(r => measure(r[0] + (r[1] ? ' ' + r[1] : ''), FS)));
+    const bx = Math.ceil(labW + 16), bw = w - bx - 46;
+    const X = v => bx + v / VMAX * bw;
+    let y = 2, body = '';
+    G.forEach((g, gi) => {
+      if(gi) y += GAP;
+      body += `<rect x="0" y="${y + 8}" width="10" height="10" rx="2" fill="${g.c}"/>
+        <text x="16" y="${y + 17}" font-size="${FS}" font-weight="700" fill="${INK}" ${FONT}>${g.h}</text>`;
+      y += HEAD;
+      g.rows.forEach(r => {
+        const cy = y + ROW / 2, h = 14, x1 = X(r[2]), rr = Math.min(4, (x1 - bx) / 2);
+        const lab = two
+          ? `<text x="0" y="${f1(cy + 4.5)}" font-size="${FS}" fill="${INK}" ${FONT}>${r[0]}</text>
+             <text x="${f1(nameW + 12)}" y="${f1(cy + 4.5)}" font-size="${FS}" fill="${INK2}" ${FONT}>${r[1]}</text>`
+          : `<text x="0" y="${f1(cy + 4.5)}" font-size="${FS}" fill="${INK}" ${FONT}>${r[0]}${r[1] ? ` <tspan fill="${INK2}">${r[1]}</tspan>` : ''}</text>`;
+        body += `<g data-tip="${tipText(g, r)}">
+          <rect x="0" y="${y}" width="${w}" height="${ROW}" fill="transparent"/>${lab}
+          <path d="M${bx},${f1(cy - h/2)} H${f1(x1 - rr)} Q${f1(x1)},${f1(cy - h/2)} ${f1(x1)},${f1(cy - h/2 + rr)}
+            V${f1(cy + h/2 - rr)} Q${f1(x1)},${f1(cy + h/2)} ${f1(x1 - rr)},${f1(cy + h/2)} H${bx} Z" fill="${r[4] || g.c}"/>
+          <text x="${f1(x1 + 6)}" y="${f1(cy + 4.5)}" font-size="12.5" fill="${INK}" ${FONT}
+            style="font-variant-numeric:tabular-nums">${r[3]}</text></g>`;
+        y += ROW;
+      });
+    });
+    const yb = y + 6, H = yb + 44;
+    let axis = `<line x1="${bx}" y1="${yb}" x2="${f1(X(VMAX))}" y2="${yb}" stroke="${INK}" stroke-width="1"/>`;
+    [0, 0.04, 0.08, 0.12, 0.16].forEach(v => {
+      axis += `<line x1="${f1(X(v))}" y1="${HEAD}" x2="${f1(X(v))}" y2="${yb}" stroke="${HAIR}" stroke-width="1"/>
+        <line x1="${f1(X(v))}" y1="${yb}" x2="${f1(X(v))}" y2="${yb + 4}" stroke="${INK}" stroke-width="1"/>
+        <text x="${f1(X(v))}" y="${yb + 18}" text-anchor="middle" font-size="12" fill="${INK2}" ${FONT}>${v ? v.toFixed(2) : '0'}</text>`;
+    });
+    const t = 'Cosine distance between profiles', tw = measure(t, 12.5);
+    axis += `<text x="${f1(clamp(bx + bw / 2, tw / 2, w - tw / 2))}" y="${yb + 38}" text-anchor="middle"
+      font-size="12.5" fill="${INK2}" ${FONT}>${t}</text>`;
+    return `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img"
+      aria-label="Bar chart. Version upgrades move a model's profile by 0.005 to 0.072; Flux 1.1 pro to ultra, a sampler preset change, moves it by 0.061; SD 1.5 sits 0.035 from the roster average while its LCM-distilled variant sits 0.143 away.">${axis}${body}</svg>`;
   });
+  withTips('f1Chart');
 })();
 
-/* ==================== CONVERGENCE ==================== */
+/* ==================== FINDING 2: training monitor (small multiples) ==================== */
 (function(){
-  /* ---- slopegraph: 10 cross-family pairs ---- */
-  const W=470,H=380,L=64,R=64,T=26,B=48;
-  const P=CONV.pairs.filter(q=>!(q.e<0.02&&q.l<0.02));
-  const vals=P.flatMap(q=>[q.e,q.l]).concat([CONV.meanEarly,CONV.meanLate]);
-  const vlo=Math.min(...vals), vhi=Math.max(...vals);
-  const vpad=(vhi-vlo)*0.09, ymin=vlo-vpad, ymax=vhi+vpad;
-  const Y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
-  const xE=L, xL=W-R;
-  const ticks=[];
-  for(let v=Math.ceil(ymin*100)/100; v<=ymax+1e-9; v=+(v+0.01).toFixed(2)) ticks.push(v);
-  const grid=ticks.map(v=>`
-    <line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W-R}" y2="${Y(v).toFixed(1)}" stroke="#eceef0" stroke-width="1"/>
-    <text x="${L-9}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12.5" fill="#5f666c"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${v.toFixed(2)}</text>`).join('');
-  const lines=P.map(q=>{
-    const c=q.conv?'#1C365F':'#B03A2E';
-    return `<g opacity=".62"><line x1="${xE}" y1="${Y(q.e).toFixed(1)}" x2="${xL}" y2="${Y(q.l).toFixed(1)}"
-        stroke="${c}" stroke-width="1.5"/>
-      <circle cx="${xE}" cy="${Y(q.e).toFixed(1)}" r="3.4" fill="${c}"/>
-      <circle cx="${xL}" cy="${Y(q.l).toFixed(1)}" r="3.4" fill="${c}"/>
-      <title>${q.a} vs ${q.b}: ${q.e.toFixed(3)} → ${q.l.toFixed(3)}</title></g>`;
-  }).join('');
-  const mean=`<line x1="${xE}" y1="${Y(CONV.meanEarly).toFixed(1)}" x2="${xL}" y2="${Y(CONV.meanLate).toFixed(1)}"
-      stroke="#1C365F" stroke-width="3.4" stroke-linecap="round"/>
-    <circle cx="${xE}" cy="${Y(CONV.meanEarly).toFixed(1)}" r="5.4" fill="#1C365F"/>
-    <circle cx="${xL}" cy="${Y(CONV.meanLate).toFixed(1)}" r="5.4" fill="#1C365F"/>
-    <text x="${xE-10}" y="${(Y(CONV.meanEarly)-11).toFixed(1)}" text-anchor="start" font-size="14.5"
-      font-weight="700" fill="#1C365F" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${CONV.meanEarly.toFixed(3)}</text>
-    <text x="${xL+8}" y="${(Y(CONV.meanLate)+4).toFixed(1)}" text-anchor="start" font-size="14.5"
-      font-weight="700" fill="#1C365F" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${CONV.meanLate.toFixed(3)}</text>`;
-  const ax=`<text x="${xE}" y="${H-B+24}" text-anchor="middle" font-size="14" fill="#5f666c"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">earliest</text>
-    <text x="${xL}" y="${H-B+24}" text-anchor="middle" font-size="14" fill="#5f666c"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">latest</text>
-    <text transform="translate(16 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="12.5"
-      fill="#5f666c" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">profile distance</text>
-    <text x="${W-R}" y="${H-4}" text-anchor="end" font-size="13" fill="#B03A2E" opacity=".9"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">2 of 10 diverge</text>`;
-  document.getElementById('slopeChart').innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Eight of ten cross-family pairs grow closer between their earliest and latest releases.">${grid}${lines}${mean}${ax}</svg>`;
+  const NAVY = '#1C365F', RED = '#CC3F35', REF = '#c9cdd1', GRAYL = '#8a9198';
+  const S5 = [0, 250, 500, 1000, 2000], S3 = [0, 1000, 2000];
+  const stepTxt = s => s ? `step ${s.toLocaleString('en-US')}` : 'before fine-tuning';
+  function mini(w, o){
+    const H = clamp(Math.round(w * 0.6), 112, 150), L = o.L || 40, R = 12, T = 10, B = 24;
+    const X = s => L + s / 2000 * (w - L - R);
+    const Y = v => T + (o.y1 - v) / (o.y1 - o.y0) * (H - T - B);
+    let g = `<line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="${INK}" stroke-width="1"/>
+      <line x1="${L}" y1="${H - B}" x2="${w - R}" y2="${H - B}" stroke="${HAIR}" stroke-width="1"/>`;
+    o.ticks.forEach(v => { g += `<line x1="${L - 4}" y1="${f1(Y(v))}" x2="${L}" y2="${f1(Y(v))}" stroke="${INK}" stroke-width="1"/>
+      <text x="${L - 7}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="11.5" fill="${INK2}" ${FONT}>${o.fmt(v)}</text>`; });
+    [[0,'0'],[1000,'1K'],[2000,'2K']].forEach(([s, t]) => {
+      g += `<text x="${f1(X(s))}" y="${H - B + 16}" text-anchor="middle" font-size="11.5" fill="${INK2}" ${FONT}>${t}</text>`; });
+    if(o.zero) g += `<line x1="${L}" y1="${f1(Y(0))}" x2="${w - R}" y2="${f1(Y(0))}" stroke="${REF}" stroke-width="1"/>`;
+    o.series.forEach(sr => {
+      const pts = sr.xs.map((s, i) => [X(s), Y(sr.ys[i])]);
+      g += `<polyline fill="none" stroke="${sr.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+        points="${pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}"/>`;
+      if(sr.dots !== false) pts.forEach((p, i) => {
+        g += `<g data-tip="${sr.tip(sr.xs[i], sr.ys[i])}"><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="12" fill="transparent"/>
+          <circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4" fill="${sr.c}" stroke="${SURF}" stroke-width="1.5"/></g>`; });
+    });
+    return `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img" aria-label="${o.label}">${g}</svg>`;
+  }
+  const dec = n => v => v.toFixed(n), pct = v => v + '%';
+  const sim = (name, c) => (s, v) => `<b>${stepTxt(s)}</b><br>${name}: ${v.toFixed(4)}`;
+  const gapTip = name => (s, v) => `<b>${name}, ${stepTxt(s)}</b><br>${v.toFixed(2)}% of the gap closed`;
+  const A = [
+    {y0:0.770, y1:0.800, ticks:[0.77, 0.80], fmt:dec(2), label:'Similarity to stock photos falls from 0.794 to 0.778 over 2,000 steps.',
+     series:[{xs:S5, ys:[0.7943,0.7862,0.7824,0.7787,0.7775], c:NAVY, tip:sim('similarity to stock photos')}]},
+    {y0:0.670, y1:0.700, ticks:[0.67, 0.70], fmt:dec(2), label:'Similarity to art rises from 0.680 to 0.690 over 2,000 steps.',
+     series:[{xs:S5, ys:[0.6801,0.6894,0.6904,0.6892,0.6898], c:NAVY, tip:sim('similarity to art')}]},
+    {y0:0, y1:30, ticks:[0, 30], fmt:pct, label:'The gap to WikiArt closes by 23 percent over 2,000 steps.',
+     series:[{xs:S5, ys:[0,15.24,19.44,21.63,23.12], c:NAVY, tip:gapTip('Healthy run')}]},
+    {y0:0.235, y1:0.265, ticks:[0.235, 0.265], fmt:dec(3), L:44, label:'CLIPScore stays flat at 0.252 plus or minus 0.002.',
+     series:[{xs:S5, ys:[0.2521,0.2505,0.2510,0.2487,0.2515], c:GRAYL, tip:sim('CLIPScore')}]}
+  ];
+  const healthy = {xs:S5, ys:[0,15.24,19.44,21.63,23.12]};
+  const ref = {...healthy, c:REF, dots:false};
+  const gap = {y0:-5, y1:30, ticks:[0, 30], fmt:pct, zero:true};
+  const Bp = [
+    {...gap, label:'Healthy run: 23 percent of the gap closed by step 2,000.',
+     series:[{...healthy, c:NAVY, tip:gapTip('Healthy run')}]},
+    {...gap, label:'Half the images corrupted: the gap closes faster, 27.5 percent at step 1,000, then 25.7 percent.',
+     series:[ref, {xs:S3, ys:[0,27.50,25.66], c:RED, tip:gapTip('50% corrupted')}]},
+    {...gap, label:'Brushwork removed: 18 percent at step 1,000, falling back to 15.5 percent.',
+     series:[ref, {xs:S3, ys:[0,18.04,15.50], c:RED, tip:gapTip('Brushwork removed')}]},
+    {...gap, label:'Wrong dataset: the gap never closes, minus 2.5 percent at step 2,000.',
+     series:[ref, {xs:S3, ys:[0,-0.09,-2.54], c:RED, tip:gapTip('Wrong dataset')}]}
+  ];
+  A.forEach((o, i) => { fitChart('f2a' + i, w => mini(w, o)); withTips('f2a' + i); });
+  Bp.forEach((o, i) => { fitChart('f2b' + i, w => mini(w, o)); withTips('f2b' + i); });
+})();
+
+/* ==================== FINDING 3: cross-family convergence ==================== */
+(function(){
+  const TEAL = '#119A86', RED = '#CC3F35';
+  const P = CONV.pairs;
+  const nConv = P.filter(q => q.conv).length;
+  fitChart('f3Chart', w => {
+    const H = w < 420 ? 330 : 360, L = 56, T = 40, B = 30;
+    const span = Math.min(w - L - 18 - 112, 300), xE = L + 18, xL = xE + span;
+    const Y = v => T + (0.07 - v) / 0.07 * (H - T - B);
+    let g = `<g ${FONT} font-size="12.5" fill="${INK}">
+        <line x1="0" y1="9" x2="18" y2="9" stroke="${TEAL}" stroke-width="2.5"/>
+        <text x="24" y="13">grew closer (${nConv})</text>
+        <line x1="${f1(measure(`grew closer (${nConv})`, 12.5) + 44)}" y1="9" x2="${f1(measure(`grew closer (${nConv})`, 12.5) + 62)}" y2="9" stroke="${RED}" stroke-width="2.5"/>
+        <text x="${f1(measure(`grew closer (${nConv})`, 12.5) + 68)}" y="13">grew apart (${P.length - nConv})</text></g>`;
+    [0, 0.02, 0.04, 0.06].forEach(v => {
+      g += `<line x1="${L}" y1="${f1(Y(v))}" x2="${xL + 12}" y2="${f1(Y(v))}" stroke="${HAIR}" stroke-width="1"/>
+        <text x="${L - 8}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${INK2}" ${FONT}>${v ? v.toFixed(2) : '0'}</text>`; });
+    g += `<line x1="${L}" y1="${T - 6}" x2="${L}" y2="${H - B}" stroke="${INK}" stroke-width="1"/>
+      <text transform="translate(12 ${f1((T + H - B) / 2)}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="${INK2}" ${FONT}>Cosine distance</text>
+      <text x="${xE}" y="${H - 8}" text-anchor="middle" font-size="13" fill="${INK2}" ${FONT}>earliest</text>
+      <text x="${xL}" y="${H - 8}" text-anchor="middle" font-size="13" fill="${INK2}" ${FONT}>latest</text>`;
+    P.slice().sort((a, b) => a.conv - b.conv).forEach(q => {
+      const c = q.conv ? TEAL : RED;
+      g += `<g data-tip="<b>${q.a} – ${q.b}</b><br>${q.e.toFixed(3)} → ${q.l.toFixed(3)}">
+        <line x1="${xE}" y1="${f1(Y(q.e))}" x2="${xL}" y2="${f1(Y(q.l))}" stroke="transparent" stroke-width="12"/>
+        <line x1="${xE}" y1="${f1(Y(q.e))}" x2="${xL}" y2="${f1(Y(q.l))}" stroke="${c}" stroke-width="2"/>
+        <circle cx="${xE}" cy="${f1(Y(q.e))}" r="4" fill="${c}" stroke="${SURF}" stroke-width="1.5"/>
+        <circle cx="${xL}" cy="${f1(Y(q.l))}" r="4" fill="${c}" stroke="${SURF}" stroke-width="1.5"/></g>`; });
+    const me = CONV.meanEarly, ml = CONV.meanLate;
+    g += `<g data-tip="<b>Mean of all ${P.length} pairs</b><br>${me.toFixed(3)} → ${ml.toFixed(3)}">
+      <line x1="${xE}" y1="${f1(Y(me))}" x2="${xL}" y2="${f1(Y(ml))}" stroke="transparent" stroke-width="14"/>
+      <line x1="${xE}" y1="${f1(Y(me))}" x2="${xL}" y2="${f1(Y(ml))}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="${xE}" cy="${f1(Y(me))}" r="6" fill="${INK}" stroke="${SURF}" stroke-width="1.5"/>
+      <circle cx="${xL}" cy="${f1(Y(ml))}" r="6" fill="${INK}" stroke="${SURF}" stroke-width="1.5"/></g>
+      <text x="${xL + 12}" y="${f1(Y(ml) - 3)}" font-size="13.5" font-weight="700" fill="${INK}" ${FONT}>mean</text>
+      <text x="${xL + 12}" y="${f1(Y(ml) + 13)}" font-size="13" fill="${INK}" ${FONT}
+        style="font-variant-numeric:tabular-nums">${me.toFixed(3)} → ${ml.toFixed(3)}</text>`;
+    return `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img"
+      aria-label="Slope chart: ${nConv} of ${P.length} family pairs grow closer between their earliest and latest releases; the mean distance falls from ${me.toFixed(3)} to ${ml.toFixed(3)}.">${g}</svg>`;
+  });
+  withTips('f3Chart');
+})();
+
+/* ==================== FINDING 4: drift relative to stock photos and art ==================== */
+(function(){
+  const BLUE = '#2F6DB5', PINK = '#C2407E', OTHER = '#b9bec3';
+  const at = {}; ART.pts.forEach(p => at[p.m] = p);
+  const CH = [
+    {c:BLUE, ms:['sd15','sdxl_base','sd3_medium','sd35_medium'], a:'SD 1.5', b:'SD 3.5'},
+    {c:BLUE, ms:['midjourney_v6','midjourney_v6_1','midjourney_v7'], a:'MJ 6', b:'MJ 7'},
+    {c:PINK, ms:['dall_e_2','dall_e_3'], a:'DALL·E 2', b:'DALL·E 3'},
+    {c:PINK, ms:['ideogram_v2','ideogram_v3'], a:'Ideogram 2', b:'Ideogram 3'}
+  ];
+  /* label offsets [dx, dy, anchor], in pixels from the point they name */
+  const LAB = {
+    'SD 1.5':[0,-11,'middle'], 'MJ 6':[-8,15,'end'], 'MJ 7':[-14,8,'end'], 'SD 3.5':[3,-10,'start'],
+    'DALL·E 2':[9,15,'start'], 'DALL·E 3':[0,23,'middle'], 'Ideogram 2':[-2,-12,'end'], 'Ideogram 3':[-11,5,'end']
+  };
+  const inChain = new Set(CH.flatMap(c => c.ms));
+  const tip = p => `<b>${nm(p.m)}</b> (${p.date.slice(0, 4)})<br>stock photos ${p.u.toFixed(3)} · art ${p.w.toFixed(3)}`;
+  fitChart('f4Chart', w => {
+    const H = clamp(Math.round(w * 0.6), 330, 500), L = 54, R = 14, T = 12, B = 50;
+    const x0 = 0.886, x1 = 0.936, y0 = 0.648, y1 = 0.748;
+    const X = v => L + (v - x0) / (x1 - x0) * (w - L - R);
+    const Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+    const xt = w < 480 ? [0.89, 0.91, 0.93] : [0.89, 0.90, 0.91, 0.92, 0.93];
+    let g = '';
+    xt.forEach(v => { g += `<line x1="${f1(X(v))}" y1="${T}" x2="${f1(X(v))}" y2="${H - B}" stroke="${HAIR}" stroke-width="1"/>
+      <text x="${f1(X(v))}" y="${H - B + 18}" text-anchor="middle" font-size="12" fill="${INK2}" ${FONT}>${v.toFixed(2)}</text>`; });
+    [0.66, 0.68, 0.70, 0.72, 0.74].forEach(v => { g += `<line x1="${L}" y1="${f1(Y(v))}" x2="${w - R}" y2="${f1(Y(v))}" stroke="${HAIR}" stroke-width="1"/>
+      <text x="${L - 8}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${INK2}" ${FONT}>${v.toFixed(2)}</text>`; });
+    g += `<line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="${INK}" stroke-width="1"/>
+      <line x1="${L}" y1="${H - B}" x2="${w - R}" y2="${H - B}" stroke="${INK}" stroke-width="1"/>
+      <text x="${f1((L + w - R) / 2)}" y="${H - 10}" text-anchor="middle" font-size="12.5" fill="${INK2}" ${FONT}>Similarity to stock photos →</text>
+      <text transform="translate(14 ${f1((T + H - B) / 2)}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="${INK2}" ${FONT}>Similarity to art →</text>`;
+    ART.pts.filter(p => !inChain.has(p.m)).forEach(p => {
+      g += `<g data-tip="${tip(p)}"><circle cx="${f1(X(p.u))}" cy="${f1(Y(p.w))}" r="11" fill="transparent"/>
+        <circle cx="${f1(X(p.u))}" cy="${f1(Y(p.w))}" r="4" fill="${OTHER}"/></g>`; });
+    let labels = '';
+    CH.forEach(ch => {
+      const P = ch.ms.map(m => at[m]), pts = P.map(p => [X(p.u), Y(p.w)]);
+      const [ax, ay] = pts[pts.length - 2], [bx, by] = pts[pts.length - 1];
+      const ang = Math.atan2(by - ay, bx - ax), AL = 13, AW = 6;
+      const tx = bx - Math.cos(ang) * AL, ty = by - Math.sin(ang) * AL;
+      const line = pts.slice(0, -1).concat([[tx, ty]]);
+      g += `<polyline fill="none" stroke="${ch.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"
+          points="${line.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}"/>
+        <polygon fill="${ch.c}" points="${f1(bx)},${f1(by)} ${f1(tx - Math.sin(ang) * AW)},${f1(ty + Math.cos(ang) * AW)} ${f1(tx + Math.sin(ang) * AW)},${f1(ty - Math.cos(ang) * AW)}"/>`;
+      P.forEach((p, i) => {
+        const last = i === P.length - 1;
+        g += `<g data-tip="${tip(p)}"><circle cx="${f1(pts[i][0])}" cy="${f1(pts[i][1])}" r="12" fill="transparent"/>
+          ${last ? '' : `<circle cx="${f1(pts[i][0])}" cy="${f1(pts[i][1])}" r="4.5" fill="${ch.c}" stroke="${SURF}" stroke-width="1.5"/>`}</g>`; });
+      [[ch.a, pts[0]], [ch.b, pts[pts.length - 1]]].forEach(([t, [px, py]]) => {
+        const [dx, dy, an] = LAB[t];
+        labels += `<text x="${f1(px + dx)}" y="${f1(py + dy)}" text-anchor="${an}" font-size="12.5" font-weight="700"
+          fill="${INK}" stroke="${SURF}" stroke-width="3" paint-order="stroke" ${FONT}>${t}</text>`; });
+    });
+    return `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img"
+      aria-label="Scatter of similarity to stock photos against similarity to art. Midjourney and Stable Diffusion move toward stock photos and away from art with each release; DALL·E 3 and Ideogram 3 move away from both relative to their predecessors.">${g}${labels}</svg>`;
+  });
+  withTips('f4Chart');
 
   /* ---- what DALL-E 3 dropped and picked up ---- */
-  const dl=CONV.dalle, rows=dl.lost.concat(dl.gained);
-  const W2=430,H2=392,L2=176,R2=26,T2=22,B2=48;
-  const dmax=Math.max(...rows.map(r=>Math.abs(r.d)))*1.42;
-  const rowH=(H2-T2-B2)/rows.length;
-  const zx=L2+(W2-L2-R2)*0.46;
-  const X2=v=>zx+v/dmax*(v<0?(zx-L2):(W2-R2-zx));
-  const bars=rows.map((r,i)=>{
-    const cy=T2+rowH*(i+0.5), h=Math.min(22,rowH*0.64);
-    const x0=Math.min(zx,X2(r.d)), w=Math.abs(X2(r.d)-zx);
-    const c=r.d<0?'#B03A2E':'#217D4C';
-    const inside = w>=52;
-    const vx = inside ? x0+w/2 : (r.d<0?x0-7:x0+w+7);
-    const va = inside ? 'middle' : (r.d<0?'end':'start');
-    const vc = inside ? '#fff' : c;
-    return `<rect x="${x0.toFixed(1)}" y="${(cy-h/2).toFixed(1)}" width="${w.toFixed(1)}"
-        height="${h.toFixed(1)}" fill="${c}" opacity=".85" rx="2"><title>${r.name}: ${r.d>0?'+':''}${r.d}</title></rect>
-      <text x="${(L2-10)}" y="${(cy+5).toFixed(1)}" text-anchor="end" font-size="15" fill="#353535"
-        font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${r.name}</text>
-      <text x="${vx.toFixed(1)}" y="${(cy+5).toFixed(1)}"
-        text-anchor="${va}" font-size="14" font-weight="600" fill="${vc}"
-        font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${r.d>0?'+':''}${r.d.toFixed(2)}</text>`;
-  }).join('');
-  const zline=`<line x1="${zx.toFixed(1)}" y1="${T2}" x2="${zx.toFixed(1)}" y2="${H2-B2}"
-      stroke="#8a9198" stroke-width="1"/>`;
-  const ax3=`<text x="${(zx-8).toFixed(1)}" y="${H2-B2+24}" text-anchor="end" font-size="14.5"
-      fill="#B03A2E" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">dropped</text>
-    <text x="${(zx+8).toFixed(1)}" y="${H2-B2+24}" text-anchor="start" font-size="14.5"
-      fill="#217D4C" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">picked up</text>
-    <text x="${(L2+W2-R2)/2}" y="${H2-4}" text-anchor="middle" font-size="13" fill="#5f666c"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">change in mean concept activation</text>`;
-  document.getElementById('dalleChart').innerHTML =
-    `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Concepts DALL-E 3 dropped and picked up relative to DALL-E 2.">${zline}${bars}${ax3}</svg>`;
-})();
-
-/* ==================== LORA CONTROL CHART ==================== */
-(function(){
-  const steps=[0,250,500,1000,2000];
-  const margin=[0.1142,0.0968,0.0920,0.0895,0.0878];
-  const clip=[0.2521,0.2505,0.2510,0.2487,0.2515];
-  const W=900,H=380,L=76,R=76,T=28,B=54;
-  const X=i=>L+i/(steps.length-1)*(W-L-R);
-  const mY=v=>T+(0.12-v)/(0.12-0.082)*(H-T-B);
-  const cY=v=>T+(0.256-v)/(0.256-0.244)*(H-T-B);
-  const grid=[0.085,0.09,0.095,0.10,0.105,0.11,0.115].map(v=>`
-    <line x1="${L}" y1="${mY(v).toFixed(1)}" x2="${W-R}" y2="${mY(v).toFixed(1)}" stroke="#eceef0" stroke-width="1"/>
-    <text x="${L-10}" y="${(mY(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#8a9198"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${v.toFixed(3)}</text>`).join('');
-  const xax=steps.map((s,i)=>`
-    <text x="${X(i).toFixed(1)}" y="${H-B+22}" text-anchor="middle" font-size="11.5" fill="#8a9198"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${s}</text>`).join('');
-  const mline=`<polyline fill="none" stroke="#1C365F" stroke-width="2.4" stroke-linejoin="round"
-      points="${steps.map((s,i)=>X(i).toFixed(1)+','+mY(margin[i]).toFixed(1)).join(' ')}"/>`;
-  const mdots=steps.map((s,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${mY(margin[i]).toFixed(1)}" r="4.5"
-      fill="#1C365F"><title>step ${s}: margin ${margin[i].toFixed(4)}</title></circle>`).join('');
-  const cline=`<polyline fill="none" stroke="#8a9198" stroke-width="1.8" stroke-dasharray="5 4"
-      points="${steps.map((s,i)=>X(i).toFixed(1)+','+cY(clip[i]).toFixed(1)).join(' ')}"/>`;
-  const cdots=steps.map((s,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${cY(clip[i]).toFixed(1)}" r="3.5"
-      fill="#fff" stroke="#8a9198" stroke-width="1.6"><title>step ${s}: CLIPScore ${clip[i].toFixed(4)}</title></circle>`).join('');
-  const cax=[0.246,0.250,0.254].map(v=>`
-    <text x="${W-R+10}" y="${(cY(v)+4).toFixed(1)}" font-size="11" fill="#8a9198"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${v.toFixed(3)}</text>`).join('');
-  const labs=`
-    <text x="${L}" y="${T-8}" font-size="12.5" fill="#1C365F" font-weight="600"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">photographic − art margin (lower = closer to art)</text>
-    <text x="${W-R}" y="${T-8}" text-anchor="end" font-size="12.5" fill="#8a9198" font-weight="600"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">CLIPScore (prompt adherence)</text>
-    <text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#8a9198"
-      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">LoRA fine-tuning steps toward the art-historical target</text>`;
-  document.getElementById('loraChart').innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The photographic-versus-art margin falls at every checkpoint while CLIPScore stays flat.">${grid}${xax}${cax}${cline}${cdots}${mline}${mdots}${labs}</svg>`;
+  const DROP = '#B03A2E', GAIN = '#217D4C';
+  const rows = CONV.dalle.lost.concat(CONV.dalle.gained);
+  fitChart('dalleChart', w => {
+    const stack = w < 440, FS = 13.5, ROW = stack ? 46 : 36, T = 4, B = 46;
+    const labW = Math.max(...rows.map(r => measure(r.name, FS)));
+    const lx = stack ? 0 : Math.ceil(labW + 12), room = w - lx - (stack ? 0 : 8);
+    /* the axis sits where the longest bar on each side, plus its value, just fits */
+    const valW = measure('+0.00', 13, 600) + 8;
+    const lost = Math.max(...rows.filter(r => r.d < 0).map(r => -r.d)), gain = Math.max(...rows.filter(r => r.d > 0).map(r => r.d));
+    const unit = (room - 2 * valW) / (lost + gain);
+    const zx = lx + valW + lost * unit;
+    const H = T + rows.length * ROW + B;
+    let g = '';
+    rows.forEach((r, i) => {
+      const cy = T + ROW * (i + 0.5) + (stack ? 8 : 0), h = stack ? 16 : 18, x0 = r.d < 0 ? zx + r.d * unit : zx, bw = Math.abs(r.d) * unit;
+      const c = r.d < 0 ? DROP : GAIN, rr = Math.min(4, bw / 2);
+      const d = r.d < 0
+        ? `M${f1(zx)},${f1(cy - h/2)} H${f1(x0 + rr)} Q${f1(x0)},${f1(cy - h/2)} ${f1(x0)},${f1(cy - h/2 + rr)} V${f1(cy + h/2 - rr)} Q${f1(x0)},${f1(cy + h/2)} ${f1(x0 + rr)},${f1(cy + h/2)} H${f1(zx)} Z`
+        : `M${f1(zx)},${f1(cy - h/2)} H${f1(zx + bw - rr)} Q${f1(zx + bw)},${f1(cy - h/2)} ${f1(zx + bw)},${f1(cy - h/2 + rr)} V${f1(cy + h/2 - rr)} Q${f1(zx + bw)},${f1(cy + h/2)} ${f1(zx + bw - rr)},${f1(cy + h/2)} H${f1(zx)} Z`;
+      const v = (r.d > 0 ? '+' : '−') + Math.abs(r.d).toFixed(2);
+      g += `<g data-tip="<b>${r.name}</b><br>${v} in DALL·E 3 vs. DALL·E 2">
+        <rect x="0" y="${f1(T + ROW * i)}" width="${w}" height="${ROW}" fill="transparent"/>
+        ${stack ? `<text x="0" y="${f1(cy - 14)}" font-size="${FS}" fill="${INK}" ${FONT}>${r.name}</text>`
+                : `<text x="${lx - 12}" y="${f1(cy + 4.5)}" text-anchor="end" font-size="${FS}" fill="${INK}" ${FONT}>${r.name}</text>`}
+        <path d="${d}" fill="${c}"/>
+        <text x="${f1(r.d < 0 ? x0 - 6 : zx + bw + 6)}" y="${f1(cy + 4.5)}" text-anchor="${r.d < 0 ? 'end' : 'start'}"
+          font-size="13" font-weight="600" fill="${INK}" ${FONT} style="font-variant-numeric:tabular-nums">${v}</text></g>`;
+    });
+    const yb = T + rows.length * ROW;
+    g += `<line x1="${f1(zx)}" y1="${T}" x2="${f1(zx)}" y2="${yb + 4}" stroke="${INK2}" stroke-width="1"/>
+      <text x="${f1(zx - 8)}" y="${yb + 20}" text-anchor="end" font-size="13" fill="${INK}" ${FONT}>← dropped</text>
+      <text x="${f1(zx + 8)}" y="${yb + 20}" text-anchor="start" font-size="13" fill="${INK}" ${FONT}>picked up →</text>
+      <text x="${f1(clamp(zx, 110, w - 110))}" y="${yb + 39}" text-anchor="middle" font-size="12.5" fill="${INK2}" ${FONT}>Change in mean concept activation</text>`;
+    return `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img"
+      aria-label="Concepts DALL·E 3 dropped and picked up relative to DALL·E 2: ${rows.map(r => r.name + ' ' + r.d).join(', ')}.">${g}</svg>`;
+  });
+  withTips('dalleChart');
 })();
 
 /* ==================== ARTIST GRID + DIALOGS ==================== */
