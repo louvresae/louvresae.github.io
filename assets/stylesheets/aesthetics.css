@@ -64,6 +64,8 @@
 .lv-aframe{position:relative;width:100%;min-height:0;outline:none}
 .lv-aframe svg{width:100%;height:auto;display:block}
 .ball{cursor:pointer;transition:opacity .25s ease-out,filter .25s ease-out}
+/* the focus ring marks a sphere reached from the keyboard, not a clicked or tapped one */
+.ball:focus:not(:focus-visible){outline:none}
 .blab{opacity:0;transition:opacity .3s ease-out;pointer-events:none}
 .lv-aframe.lit .blab{opacity:1}
 

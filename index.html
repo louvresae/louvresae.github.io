@@ -466,6 +466,8 @@ const FAMCOL = {
   'Imagen':'#C08A33','Ideogram':'#5C8FA8','GPT-Image':'#9A6B4F','Other':'#8B939A'
 };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* On a phone or tablet there is no hover: the hero figures ask for a tap. */
+const canHover = matchMedia('(hover: hover)').matches;
 const keys = Object.keys(D);
 
 /* ==================== HERO: view (a) — concept space ==================== */
@@ -528,7 +530,7 @@ const keys = Object.keys(D);
        <text x="114" y="857" text-anchor="middle" font-size="23" font-style="italic"
          font-weight="600" fill="#111" font-family=${JSON.stringify(HN)}>LouvreSAE</text>
        <text x="${W-26}" y="857" text-anchor="end" font-size="25" font-style="normal"
-         font-weight="400" fill="#5f666c" font-family=${JSON.stringify(HN)}>Hover over any of the concept prototypes.</text>
+         font-weight="400" fill="#5f666c" font-family=${JSON.stringify(HN)}>${canHover?'Hover over':'Tap'} any of the concept prototypes.</text>
        ${parts.map(q=>q.arrow).join('')}${axes}${axl}
        <circle cx="${CX}" cy="${CY}" r="10" fill="#111"/>
        ${parts.map(q=>q.img).join('')}${parts.map(q=>q.label).join('')}
@@ -545,12 +547,29 @@ const keys = Object.keys(D);
       t.querySelectorAll('tspan').forEach(ts=>ts.setAttribute('x',(+ts.getAttribute('x')+dx).toFixed(1)));
     }
   });
+  /* A mouse names the concepts while it is over the figure and singles out
+     the one under it; the keyboard does the same on focus. A tap singles out
+     the tapped concept, and a second tap on it, or a tap anywhere else,
+     clears it. A touch is not a hover: phones report the finger leaving as
+     soon as it lifts, which would undo the tap. */
   const lit=on=>frame.classList.toggle('lit',on);
-  frame.addEventListener('mouseenter',()=>lit(true));
-  frame.addEventListener('mouseleave',()=>{ lit(false); solo(-1); });
-  frame.addEventListener('focus',()=>lit(true));
-  frame.addEventListener('blur',()=>lit(false));
+  const clear=()=>{ lit(false); solo(-1); };
+  let soloed=-1, lastPointer='mouse';
+  frame.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') lit(true); });
+  frame.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') clear(); });
+  frame.addEventListener('focus',()=>{ if(frame.matches(':focus-visible')) lit(true); });
+  frame.addEventListener('blur',()=>{ if(soloed<0) lit(false); });
+  frame.addEventListener('pointerdown',e=>{ lastPointer=e.pointerType; },true);
+  frame.addEventListener('click',e=>{
+    if(lastPointer==='mouse') return;
+    const ball=e.target.closest('.ball'), k=ball ? +ball.id.slice(5) : -1;
+    if(k<0 || k===soloed) clear(); else { lit(true); solo(k); }
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse' && !frame.contains(e.target) && soloed>=0) clear();
+  });
   function solo(k){
+    soloed=k;
     A.left.forEach((b,i)=>{
       const on = k<0 || k===i;
       document.getElementById('ball-'+i).setAttribute('opacity', on?1:0.24);
@@ -564,10 +583,11 @@ const keys = Object.keys(D);
   A.left.forEach((b,i)=>{
     const el=document.getElementById('ball-'+i);
     const on=()=>{ lit(true); solo(i); };
-    el.addEventListener('mouseenter',on);
-    el.addEventListener('focus',on);
-    el.addEventListener('mouseleave',()=>solo(-1));
-    el.addEventListener('blur',()=>solo(-1));
+    let keyboard=false;
+    el.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') on(); });
+    el.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') solo(-1); });
+    el.addEventListener('focus',()=>{ if(el.matches(':focus-visible')){ keyboard=true; on(); } });
+    el.addEventListener('blur',()=>{ if(keyboard){ keyboard=false; solo(-1); } });
   });
 })();
 
@@ -653,7 +673,7 @@ document.getElementById('stage').innerHTML =
      <text x="105" y="741" text-anchor="middle" font-size="23" font-weight="600"
        fill="#111" font-family=${JSON.stringify(HN)}>DALL&#183;E 3</text>
      <text x="${W-26}" y="741" text-anchor="end" font-size="25" font-style="normal"
-       font-weight="400" fill="#5f666c" font-family=${JSON.stringify(HN)}>Hover over an image below.</text>
+       font-weight="400" fill="#5f666c" font-family=${JSON.stringify(HN)}>${canHover?'Hover over':'Tap'} an image below.</text>
      <g>${scaffold()}</g>
      <g id="arrows"></g><g id="spheres"></g><g id="labels2"></g>
    </svg>`;
@@ -732,11 +752,16 @@ let idx=-1, timer=null, pinned=false, hovering=false;
 function tick(){ idx=(idx+1)%A.ex.length; showImage(idx); }
 function resume(){ if(reduce||pinned||hovering) return; clearInterval(timer); timer=setInterval(tick,3400); }
 function pause(){ clearInterval(timer); timer=null; }
+/* Hovering with a mouse, or focusing from the keyboard, previews an image;
+   a click or tap pins it, and a second one on the same image unpins it. A
+   touch is not a hover, so it cannot leave the slideshow paused. */
 exEls.forEach((el,i)=>{
   const enter=()=>{ hovering=true; pause(); idx=i; showImage(i); };
-  const leave=()=>{ hovering=false; if(!pinned) resume(); };
-  el.addEventListener('mouseenter',enter); el.addEventListener('focus',enter);
-  el.addEventListener('mouseleave',leave); el.addEventListener('blur',leave);
+  const leave=()=>{ if(!hovering) return; hovering=false; if(!pinned) resume(); };
+  el.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') enter(); });
+  el.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') leave(); });
+  el.addEventListener('focus',()=>{ if(el.matches(':focus-visible')) enter(); });
+  el.addEventListener('blur',leave);
   el.addEventListener('click',()=>{ pinned=!(pinned&&idx===i); idx=i; showImage(i); pinned?pause():resume(); });
 });
 showMean(); draw();
