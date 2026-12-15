@@ -68,8 +68,10 @@
 .lv-aframe.lit .blab{opacity:1}
 
 /* view (b) */
+/* On a narrow panel the chart gives up height before the image strip does:
+   the svg shrinks to the stage, so the strip never covers it. */
 .lv-stage{position:relative;width:100%;min-height:0}
-.lv-stage svg{width:100%;height:auto;display:block}
+.lv-stage svg{width:100%;height:auto;max-height:100%;display:block}
 .sph{transition:opacity .26s ease-out,filter .22s ease-out}
 .lv-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;margin-top:6px}
 .lv-ex{position:relative;margin:0;padding:0;border-radius:5px;overflow:hidden;cursor:pointer;
@@ -282,12 +284,10 @@ table.bench tr.ours td{background:rgba(28,54,95,.07)}
 
 @media screen and (max-width:900px){
   .lv-profgrid{grid-template-columns:1fr}
-  .lv-strip{border-left:0;border-top:1px solid var(--hair);grid-template-columns:repeat(3,1fr)}
   .lv-prow{grid-template-columns:1fr;gap:6px}
   .lv-voc img{width:78px;height:78px}
 }
 @media screen and (max-width:560px){
-  .lv-strip{grid-template-columns:1fr 1fr}
   .lv-mast h1.title{font-size:26px !important}
 }
 @media (prefers-reduced-motion:reduce){
